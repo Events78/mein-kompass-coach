@@ -39,7 +39,8 @@ section.band{border-bottom:1px solid var(--line)}
 .ch b:first-child{display:block;margin-bottom:4px}
 .ch p{margin:.3em 0}
 label.t{display:block;margin:16px 0;font-weight:500}
-textarea,input[type=text],input[type=date],select{display:block;width:100%;margin-top:6px;font:16px/1.4 Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+[hidden]{display:none!important}
+textarea,input[type=text],input[type=password],input[type=date],select{display:block;width:100%;margin-top:6px;font:16px/1.4 Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
 textarea{min-height:84px;resize:vertical}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
@@ -91,6 +92,10 @@ section[data-locked] .wrap>*:not(.lockbox):not(.step):not(h2){display:none!impor
 .codeIn{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.codeIn input{max-width:220px;text-transform:uppercase;letter-spacing:.08em}
 .stepdone{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
 code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(--sky);padding:2px 8px;border-radius:6px}
+#login{display:none}body.out #login{display:block}body.out>header,body.out>nav,body.out>main{display:none}
+.btnlink{display:inline-flex;align-items:center;font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;margin:6px 8px 6px 0}
+.codeTa{font:13px/1.4 ui-monospace,monospace;word-break:break-all}
+.send{margin-top:10px}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:20}
 .dlg[hidden]{display:none}
 .dlg div{background:var(--card);border-radius:16px;padding:22px;max-width:420px}
@@ -105,6 +110,21 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<!--S--><div id="login" class="band"><div class="wrap" style="max-width:540px">
+ <div class="step">Mein Kompass</div>
+ <h2>Deine Kompass-Seite</h2>
+ <form id="loginForm" class="card" autocomplete="on">
+  <p id="loginIntro">Melde dich mit dem Zugangscode von deinem Coach und deinem Passwort an.</p>
+  <label class="t">Zugangscode<input type="text" id="lgCode" autocomplete="username" spellcheck="false" placeholder="MK-XXXXXX-XXXX" style="text-transform:uppercase;letter-spacing:.05em"></label>
+  <label class="t">Passwort<input type="password" id="lgPw" autocomplete="current-password"></label>
+  <label class="t" id="lgPw2Wrap" hidden>Passwort wiederholen<input type="password" id="lgPw2" autocomplete="new-password"></label>
+  <details id="lgRestoreWrap" hidden><summary>Ich habe schon auf einem anderen Gerät gearbeitet</summary><p class="note">Füge deinen letzten Ergebniscode ein. Dein Stand wird übernommen.</p><textarea id="lgRestore" placeholder="KOMPASS2.…"></textarea></details>
+  <button type="submit" id="lgBtn">Anmelden</button>
+  <p class="note" id="lgMsg" aria-live="polite"></p>
+ </form>
+ <details><summary>Passwort vergessen?</summary><p>Dein Passwort kennst nur du, auch dein Coach nicht. Deshalb kann es niemand zurücksetzen. Du kannst deine Seite auf diesem Gerät neu einrichten. Dabei wird der alte Stand hier gelöscht. Mit deinem letzten Ergebniscode holst du ihn danach zurück.</p><button type="button" id="lgReset" class="ghost">Seite auf diesem Gerät neu einrichten</button><p class="note" id="lgResetMsg" aria-live="polite"></p></details>
+ <p class="note">Deine Antworten werden verschlüsselt und nur auf diesem Gerät gespeichert. Mehrere Personen können dasselbe Gerät nutzen: Jede Seite öffnet sich nur mit dem eigenen Passwort.</p>
+</div></div><!--/S-->
 <header class="band"><div class="wrap">
  <div>
   <!--C--><span class="badge">Coachversion</span><!--/C-->
@@ -118,20 +138,32 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
 </div></header>
 
 <nav aria-label="Module"><div class="scroll">
- <!--C--><a href="#laden">Laden</a><!--/C--><a href="#start" data-stage="1">Start</a><a href="#staerken" data-stage="1">Stärken</a><a href="#profil" data-stage="2">Profil</a><a href="#training" data-stage="3">Training</a><a href="#fremdblick" data-stage="4">Fremdblick</a><a href="#entwicklung" data-stage="5">Entwicklung</a><a href="#ziel" data-stage="5">Ziel</a><a href="#perspektive" data-stage="6">Perspektive</a><a href="#ergebnis" data-stage="1">Ergebnis</a><a href="#rueckblick" data-stage="7">Rückblick</a><!--C--><a href="#coach">Leitfaden</a><!--/C-->
+ <!--C--><a href="#schueler">Schüler</a><a href="#laden">Laden</a><!--/C--><a href="#start" data-stage="1">Start</a><a href="#staerken" data-stage="1">Stärken</a><a href="#profil" data-stage="2">Profil</a><a href="#training" data-stage="3">Training</a><a href="#fremdblick" data-stage="4">Fremdblick</a><a href="#entwicklung" data-stage="5">Entwicklung</a><a href="#ziel" data-stage="5">Ziel</a><a href="#perspektive" data-stage="6">Perspektive</a><a href="#ergebnis" data-stage="1">Ergebnis</a><a href="#rueckblick" data-stage="7">Rückblick</a><!--C--><a href="#coach">Leitfaden</a><!--/C-->
 </div></nav>
 
 <main>
-<!--C--><section class="band" id="laden"><div class="wrap">
+<!--C--><section class="band" id="schueler"><div class="wrap">
+ <div class="step">Für Coaches</div>
+ <h2>Meine Schülerinnen und Schüler</h2>
+ <p>Leg hier für jede Person einen persönlichen Zugangscode an. Damit öffnet sie ihre eigene Kompass-Seite und legt beim ersten Mal ein eigenes Passwort fest. Die Codes funktionieren nur in deiner Schülerversion. Die Liste wird nur in diesem Browser gespeichert. Erstelle deshalb ab und zu eine Sicherung.</p>
+ <label class="t">Deine E-Mail-Adresse für die Ergebniscodes<input type="text" id="coachMail" inputmode="email" autocomplete="off" spellcheck="false"></label>
+ <div class="two"><label class="t">Vorname<input type="text" id="stName" autocomplete="off"></label><label class="t">Kurs oder Notiz (freiwillig)<input type="text" id="stNote" autocomplete="off"></label></div>
+ <button id="stAdd">Zugang erstellen</button>
+ <div id="stList"></div>
+ <label class="t" id="stOutWrap" hidden>Nachricht zum Weiterschicken<textarea id="stOut" readonly rows="8"></textarea></label>
+ <p class="note" id="stMsg" aria-live="polite"></p>
+ <details><summary>Liste sichern oder wiederherstellen</summary><p class="note">Die Sicherung enthält Namen, Zugangscodes und Stufen, keine Antworten. Bewahre sie geschützt auf.</p><button id="stBackup" class="ghost">Sicherung erstellen</button><textarea id="stImp" placeholder="KOMPASSLISTE.…"></textarea><button id="stRestore" class="ghost">Wiederherstellen</button><p class="note" id="stBkMsg" aria-live="polite"></p></details>
+</div></section>
+<section class="band" id="laden"><div class="wrap">
  <div class="step">Für Coaches</div>
  <h2>Ergebnis einer Schülerin oder eines Schülers laden</h2>
- <p>In der Schülerversion gibt es unter „Ergebnis“ den Knopf „Ergebniscode kopieren“. Die Person schickt dir diesen Code, etwa per Schulmail oder Messenger der Schule. Füge ihn hier ein. Die Antworten erscheinen dann in allen Schritten, zusammen mit der erweiterten Auswertung. Geladene Daten werden nicht gespeichert und sind nach dem Schließen der Seite weg.</p>
- <label class="t">Ergebniscode<textarea id="codeIn" placeholder="KOMPASS1:…"></textarea></label>
+ <p>Am Ende jeder Stufe erstellt die Person einen Ergebniscode und schickt ihn dir per E-Mail. Der Code ist verschlüsselt und lässt sich nur hier lesen. Füge ihn ein. Die Antworten erscheinen dann in allen Schritten, zusammen mit der erweiterten Auswertung. Geladene Daten werden nicht gespeichert und sind nach dem Schließen der Seite weg.</p>
+ <label class="t">Ergebniscode<textarea id="codeIn" placeholder="KOMPASS2.…"></textarea></label>
  <button id="codeLoad">Laden</button><button id="codeClear" class="ghost">Leeren</button>
  <p class="note" id="codeMsg" aria-live="polite"></p>
  <h3>Freischaltcodes erstellen</h3>
- <p>Die Schülerversion zeigt zunächst nur Stufe 1. Jede weitere Stufe öffnet sich mit einem Code, der an die Kompass-ID des Schülers gebunden ist. Ein Code schaltet seine Stufe und alle davor frei. Die ID steht in der Schülerversion unter „Dein Fahrplan“ und im Ergebniscode. Nach dem Laden eines Ergebniscodes wird sie automatisch eingetragen.</p>
- <label class="t">Kompass-ID des Schülers<input type="text" id="genId" autocomplete="off" spellcheck="false" style="max-width:220px;text-transform:uppercase;letter-spacing:.08em"></label>
+ <p>Die Schülerversion zeigt zunächst nur Stufe 1. Jede weitere Stufe öffnet sich mit einem Code, der an die Kompass-ID des Schülers gebunden ist. Ein Code schaltet seine Stufe und alle davor frei. Am einfachsten geht das oben in der Schülerliste mit „Stufe freischalten“. Hier siehst du alle Codes einer Person auf einmal. Nach dem Laden eines Ergebniscodes wird der Zugang automatisch eingetragen.</p>
+ <label class="t">Zugangscode oder Kompass-ID<input type="text" id="genId" autocomplete="off" spellcheck="false" style="max-width:220px;text-transform:uppercase;letter-spacing:.08em"></label>
  <p class="note" id="genState"></p>
  <div id="genList"></div>
  <p class="note" id="genMsg" aria-live="polite"></p>
@@ -144,14 +176,15 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
  <!--S--><div class="card" id="fahrplan"><b>Dein Fahrplan</b>
   <p class="note">Das Coaching hat sieben Arbeitsstufen. Dein Coach schaltet die nächste Stufe frei, sobald ihr die vorige besprochen habt. So machst du immer nur einen Schritt auf einmal.</p>
   <ul class="plan" id="planlist"></ul>
-  <p>Deine Kompass-ID: <code class="id" id="myid"></code></p>
-  <p class="note">Dein Coach braucht diese ID, um dir Freischaltcodes zu erstellen. Sie steht auch in deinem Ergebniscode.</p>
+  <p>Dein Zugangscode: <code class="id" id="myid"></code></p>
+  <p class="note">Mit diesem Code und deinem Passwort öffnest du deine Seite. Er steckt auch in jedem Ergebniscode.</p>
+  <label class="t">E-Mail-Adresse deines Coaches<input type="text" data-k="coach_mail" inputmode="email" autocomplete="off" spellcheck="false"></label>
   <div class="codeIn"><label class="t" style="margin:0">Freischaltcode<input type="text" class="unlockIn" autocomplete="off" spellcheck="false" placeholder="z. B. 2-K7PQX"></label><button class="unlockBtn">Freischalten</button></div>
   <p class="note unlockMsg" aria-live="polite"></p>
+  <button type="button" id="logout" class="ghost">Abmelden</button>
  </div><!--/S-->
- <div class="task"><b>Dein Auftrag</b><span class="dur">etwa 10 Minuten</span><ol><li>Lies den Text unter diesem Kasten.</li><li>Entscheide, ob deine Antworten auf diesem Gerät gespeichert werden sollen. Das Coaching läuft über mehrere Wochen, auf deinem eigenen Handy ist Speichern sinnvoll.</li><li>Beantworte die drei Fragen unten in ganzen Sätzen.</li></ol><p class="done">Fertig, wenn alle drei Fragen beantwortet sind. Danach geht es direkt mit dem Stärkencheck weiter.</p></div>
+ <div class="task"><b>Dein Auftrag</b><span class="dur">etwa 10 Minuten</span><ol><li>Lies den Fahrplan und den Text unter diesem Kasten.</li><li>Trag im Fahrplan oben die E-Mail-Adresse deines Coaches ein. Dorthin schickst du später deine Ergebniscodes.</li><li>Beantworte die drei Fragen unten in ganzen Sätzen.</li></ol><p class="done">Fertig, wenn alle drei Fragen beantwortet sind. Danach geht es direkt mit dem Stärkencheck weiter.</p></div>
  <p>Hier gibt es keine richtigen oder falschen Antworten. Du entscheidest selbst, was du später im Coachinggespräch zeigst. Denk beim Ausfüllen an die letzten vier bis sechs Wochen und beschreibe, wie du dich wirklich verhältst, nicht wie du gern wärst.</p>
- <label class="chk noprint"><input type="checkbox" id="saveToggle"><span>Antworten auf diesem Gerät zwischenspeichern. Sie bleiben nur in diesem Browser und werden nirgendwohin gesendet. Auf einem geteilten Schulgerät besser ausgeschaltet lassen.</span></label>
  <label class="t">Vorname (freiwillig)<input type="text" data-k="s_name"></label>
  <label class="t">Was läuft in der Schule gerade gut?<textarea data-k="s_gut"></textarea></label>
  <label class="t">Was kostet dich im Moment besonders viel Kraft?<textarea data-k="s_kraft"></textarea></label>
@@ -159,7 +192,7 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
  <p class="note">Wenn dich gerade etwas stark belastet, sprich mit einer Person deines Vertrauens, der Beratungslehrkraft oder der Schulsozialarbeit. Die Nummer gegen Kummer ist kostenlos und anonym erreichbar: 116 111.</p>
  <!--S--><details class="noprint"><summary>Stand von einem anderen Gerät übernehmen</summary>
   <p class="note">Füge hier deinen eigenen Ergebniscode ein. Deine Antworten, deine ID und deine freigeschalteten Stufen werden übernommen.</p>
-  <textarea id="selfCode" placeholder="KOMPASS1:…"></textarea><button id="selfLoad" class="ghost">Übernehmen</button>
+  <textarea id="selfCode" placeholder="KOMPASS2.…"></textarea><button id="selfLoad" class="ghost">Übernehmen</button>
   <p class="note" id="selfMsg" aria-live="polite"></p>
  </details><!--/S-->
  <!--C--><div class="ch"><b>Coachhinweis: Einstieg</b><p>Freiwilligkeit und Vertraulichkeit ausdrücklich klären: Was bleibt im Gespräch, was erfährt wer? Die Startfragen sind ein Türöffner. Mit dem anfangen, was gut läuft, schafft eine ressourcenorientierte Grundstimmung. Bei Antworten zur Belastung aufmerksam sein: Coaching ersetzt keine Beratung oder Therapie.</p><p>Frage: „Was müsste am Ende unserer Treffen anders sein, damit sich das für dich gelohnt hat?“</p></div><!--/C-->
@@ -168,7 +201,7 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
 <section class="band" id="staerken" data-stage="1"><div class="wrap">
  <div class="step">Stufe 1</div>
  <h2>Stärkencheck</h2>
-<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 15 Minuten</span><ol><li>Lies jede Aussage und denk dabei an die letzten vier bis sechs Wochen.</li><li>Wähle die Zahl, die am besten zu deinem tatsächlichen Verhalten passt. Antworte spontan und ehrlich.</li><li>Wähle „?“ nur, wenn du eine Aussage wirklich nicht einschätzen kannst.</li><li>Klicke unten auf „Stufe 1 abschließen“ und schick deinem Coach den Ergebniscode.</li></ol><p class="done">Fertig, wenn der Zähler 40 von 40 zeigt.</p></div>
+<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 15 Minuten</span><ol><li>Lies jede Aussage und denk dabei an die letzten vier bis sechs Wochen.</li><li>Wähle die Zahl, die am besten zu deinem tatsächlichen Verhalten passt. Antworte spontan und ehrlich.</li><li>Wähle „?“ nur, wenn du eine Aussage wirklich nicht einschätzen kannst.</li><li>Tippe ganz unten auf „Ergebniscode erstellen“ und schick den Code per E-Mail an deinen Coach.</li></ol><p class="done">Fertig, wenn der Zähler 40 von 40 zeigt.</p></div>
  <p class="legend">1 trifft gar nicht zu · 2 selten · 3 teilweise · 4 meistens · 5 fast immer · ? kann ich nicht beurteilen</p>
  <progress id="prog" max="40" value="0"></progress>
  <p class="note" id="count">0 von 40 beantwortet</p>
@@ -302,17 +335,17 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
 <section class="band" id="ergebnis" data-stage="1"><div class="wrap">
  <div class="step">Übersicht</div>
  <h2>Mein Kompass auf einen Blick</h2>
-<div class="task"><b>Dein Auftrag</b><span class="dur">2 Minuten</span><ol><li>Lies deine Übersicht durch.</li><li>Wenn du eine Stufe beendet hast: Kopiere den Ergebniscode und schick ihn deinem Coach.</li><li>Sichere deinen Stand, bevor du die Seite schließt, falls du nicht auf diesem Gerät speicherst.</li></ol><p class="done">Fertig, wenn dein Coach deinen aktuellen Ergebniscode hat.</p></div>
+<div class="task"><b>Dein Auftrag</b><span class="dur">2 Minuten</span><ol><li>Lies deine Übersicht durch.</li><li>Am Ende jeder Stufe gibt es den Knopf „Ergebniscode erstellen“. Hier kannst du jederzeit auch einen Zwischenstand schicken.</li><li>Melde dich im Fahrplan ab, wenn du ein Gerät mit anderen teilst.</li></ol><p class="done">Fertig, wenn dein Coach deinen aktuellen Ergebniscode hat.</p></div>
  <div class="card sum" id="summary"></div>
  <div class="noprint">
- <!--S--><button id="codeBtn">Ergebniscode für den Coach kopieren</button><!--/S-->
+ <!--S--><div id="sendMain"></div><!--/S-->
  <button id="copyBtn" class="ghost">Text kopieren</button>
  <button id="dlTxt" class="ghost" hidden>Als Textdatei sichern</button>
  <button id="dlHtml" class="ghost" hidden>Als Druckseite sichern</button>
  <button id="printBtn" class="ghost" hidden>Drucken</button>
  <button id="resetBtn" class="ghost">Alles löschen</button>
  <p class="note" id="outmsg" aria-live="polite"></p>
- <!--S--><p class="note">Der Ergebniscode enthält alle deine Antworten. Gib ihn nur an deinen Coach weiter.</p><!--/S-->
+ <!--S--><p class="note">Der Ergebniscode ist verschlüsselt. Lesen kann ihn nur die Coachversion deines Coaches.</p><!--/S-->
  <textarea id="fallback" hidden readonly aria-label="Ergebnis als Text"></textarea>
  </div>
 </div></section>
@@ -352,7 +385,7 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
    <tr><td>6 Zielperspektive</td><td>Interessencheck, Zukunftsbild</td><td>optional, kann übersprungen werden</td></tr>
    <tr><td>7 Rückblick</td><td>Bilanz und Anpassung</td><td>zwei bis vier Wochen nach dem Ziel</td></tr>
   </tbody></table>
-  <p>Ablauf pro Stufe: Die Person schließt die Stufe ab und schickt den Ergebniscode. Du lädst ihn oben, siehst Antworten und Auswertung, besprichst die Stufe und schickst den Code für die nächste. Ein Code für eine höhere Stufe schaltet alle davor mit frei. Wer Stufe 6 überspringen soll, bekommt nach Stufe 5 direkt den Code für Stufe 7.</p>
+  <p>Start: Unter „Schüler“ legst du für jede Person einen Zugang an und schickst ihr die Zugangsnachricht. Ablauf pro Stufe: Die Person tippt am Ende der Stufe auf „Ergebniscode erstellen“ und schickt ihn dir per E-Mail. Du lädst ihn unter „Laden“, siehst Antworten und Auswertung, besprichst die Stufe und schickst den Code für die nächste. Ein Code für eine höhere Stufe schaltet alle davor mit frei. Wer Stufe 6 überspringen soll, bekommt nach Stufe 5 direkt den Code für Stufe 7.</p>
   <p>Jede Stufe hat einen Kasten „Dein Auftrag“ mit Zeitangabe, nummerierten Arbeitsschritten und einem klaren Kriterium, wann sie fertig ist. Am Ende jeder Stufe zeigt die App, was noch fehlt.</p>
  </details>
  <details><summary>Gesprächsführung nach dem GROW-Modell</summary>
@@ -379,8 +412,10 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
   <p>Selbstauskünfte schwanken mit Stimmung und Situation. Die vier Aussagen pro Bereich reichen für ein Gespräch, nicht für eine Messung. Wer belastbare Werte braucht, nutzt validierte Instrumente: den VIA-Fragebogen (kostenlos online) für Charakterstärken oder das BESSI in der deutschen Fassung BESSI-G für soziale, emotionale und Verhaltenskompetenzen. BESSI ist für nicht kommerzielle Zwecke frei nutzbar.</p>
   <p>Coaching ist keine Therapie. Bei Hinweisen auf ernste Belastungen an Beratungslehrkraft, Schulsozialarbeit oder schulpsychologischen Dienst verweisen.</p>
  </details>
- <details><summary>Datenschutz</summary>
-  <p>Die Seite überträgt keine Antworten. Zwischengespeichert wird nur, wenn die Schülerin oder der Schüler das am Anfang ankreuzt, und dann nur im Browser des eigenen Geräts. Den Ergebniscode gibt die Person selbst weiter. Er enthält alle Antworten im Klartext und sollte nur über schulische Kanäle verschickt werden. In der Coachversion geladene Daten werden nicht gespeichert.</p>
+ <details><summary>Datenschutz und Sicherheit</summary>
+  <p>Jede Schülerin und jeder Schüler öffnet die eigene Seite mit dem persönlichen Zugangscode und einem selbst gewählten Passwort. Die Antworten werden mit diesem Passwort verschlüsselt (AES-GCM) und nur im Browser des genutzten Geräts gespeichert. Mehrere Personen können dasselbe Gerät nutzen. Ohne Passwort lässt sich eine Seite nicht öffnen, auch nicht vom Coach. Ein vergessenes Passwort kann niemand zurücksetzen. Die Person richtet die Seite dann neu ein und stellt ihren Stand mit dem letzten Ergebniscode wieder her.</p>
+  <p>Der Ergebniscode ist verschlüsselt und komprimiert. Die Coachversion kann ihn lesen, ein Mitlesender in der E-Mail nicht. Die Schülerliste mit Namen und Zugangscodes liegt nur im Browser des Coaches. Geladene Ergebniscodes werden nicht gespeichert.</p>
+  <p>Grenzen: Es gibt keinen Server. Wer sich technisch auskennt und den Quelltext der Schülerversion liest, könnte Freischalt- und Zugangscodes nachbauen oder Ergebniscodes entschlüsseln. Für den Schulalltag reicht das. Hochsensible Inhalte gehören trotzdem nicht in den Kompass. Halte das Repository der Coachversion privat.</p>
  </details>
  <details><summary>Wissenschaftliche Grundlagen</summary>
   <ul class="refs">
@@ -415,7 +450,7 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
 
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
  <h3 id="dlgT" style="margin-top:0">Alles löschen?</h3>
- <p>Alle Antworten auf dieser Seite und der Zwischenspeicher auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</p>
+ <p>Alle Antworten werden gelöscht. Dein Zugang und deine freigeschalteten Stufen bleiben erhalten. Das lässt sich nicht rückgängig machen.</p>
  <button id="dlgYes">Ja, löschen</button><button id="dlgNo" class="ghost">Abbrechen</button>
 </div></div>
 
@@ -475,17 +510,35 @@ const R=[
 {c:'E',n:'Unternehmerisch',d:'Du übernimmst gern Führung und überzeugst andere.',f:'Wirtschaft, Management, Recht, Politik, Selbstständigkeit',q:['Ein Projekt leiten und Entscheidungen treffen','Andere von einer Idee überzeugen','Etwas organisieren und verkaufen']},
 {c:'C',n:'Ordnend-verwaltend',d:'Du schätzt klare Strukturen und genaues Arbeiten.',f:'Verwaltung, Finanzen, Steuern, Logistik, öffentlicher Dienst',q:['Abläufe genau planen und dokumentieren','Mit Zahlen und Tabellen arbeiten','Für Ordnung und Übersicht sorgen']}
 ];
-const localStorage_tried=()=>{try{return localStorage.getItem('mein-kompass-seen')!==null}catch(e){return true}};
-const KEY='mein-kompass-v1',GKEY='mein-kompass-gate';
+const SALT='5EdNk5zA3cT6gA9vKzQjbtAc',STUDENT_URL='https://events78.github.io/mein-kompass/',COACH_MAIL='';
 const STAGES=['Ankommen und Stärkencheck','Stärkenprofil','Stärkentraining','Blick von außen','Entwicklungsfeld und Ziel','Zielperspektive nach der Schule','Rückblick'];
 const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const hsh=t=>{let x=2166136261>>>0;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x};
-const ucode=(id,n)=>{let x=hsh('kompass|'+id+'|'+n+'|v1'),o='';for(let k=0;k<5;k++){o+=ALPH[x%32];x=Math.floor(x/32)}return n+'-'+o};
+const chk=(id,tag,n)=>{let x=hsh(SALT+'|'+tag+'|'+id),o='';for(let k=0;k<n;k++){o+=ALPH[x%32];x=Math.floor(x/32)}return o};
+const ucode=(id,n)=>n+'-'+chk(id,'stufe'+n,5);
+const accCode=id=>'MK-'+id+'-'+chk(id,'zugang',4);
 const normId=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-const newId=()=>{const a=new Uint32Array(6);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<6;i++)a[i]=Math.random()*1e9}return Array.from(a,x=>ALPH[x%32]).join('')};
-let G={id:'',stage:1},gateStored=true;
-function gSave(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){gateStored=false}}
-function gLoad(){try{const t=localStorage.getItem(GKEY);if(t){const o=JSON.parse(t);if(o&&o.id){G={id:normId(o.id),stage:Math.min(7,Math.max(1,Number(o.stage)||1))};return}}}catch(e){gateStored=false}G={id:newId(),stage:1};gSave()}
+const parseAcc=t=>{let x=normId(t);if(x.length===12&&x.startsWith('MK'))x=x.slice(2);if(x.length!==10)return null;const id=x.slice(0,6);return chk(id,'zugang',4)===x.slice(6)?id:null};
+const newId=()=>{const a=new Uint32Array(6);crypto.getRandomValues(a);return Array.from(a,x=>ALPH[x%32]).join('')};
+let G={id:'',stage:1},gateStored=true,sessKey=null,saveT=null;
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{let r='';for(let i=0;i<u.length;i+=8192)r+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(r).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const unb64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))};
+async function kdf(pass,salt,it){const k=await crypto.subtle.importKey('raw',te.encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:te.encode(salt),iterations:it,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(key,bytes){const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes)),o=new Uint8Array(12+ct.length);o.set(iv);o.set(ct,12);return o}
+async function unseal(key,u){return new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.slice(0,12)},key,u.slice(12)))}
+async function pack(obj){const raw=te.encode(JSON.stringify(obj));if(window.CompressionStream){try{const z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()),o=new Uint8Array(z.length+1);o[0]=1;o.set(z,1);return o}catch(e){}}const o=new Uint8Array(raw.length+1);o[0]=0;o.set(raw,1);return o}
+async function unpack(u){let b=u.slice(1);if(u[0]===1)b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());return JSON.parse(td.decode(b))}
+const tKey=id=>kdf(SALT+'|transfer',id,20000);
+async function makeCode(){const o={...v,_id:G.id,_stage:G.stage};return 'KOMPASS2.'+G.id+'.'+b64(await seal(await tKey(G.id),await pack(o)))}
+async function readCode(t){t=String(t||'').replace(/\s+/g,'');
+ if(t.startsWith('KOMPASS1:')){const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(9)))));return {id:normId(o._id||''),data:o}}
+ const m=t.match(/KOMPASS2\.([A-Z0-9]{6})\.([A-Za-z0-9_-]+)/);if(!m)throw new Error('format');
+ return {id:m[1],data:await unpack(await unseal(await tKey(m[1]),unb64(m[2])))}}
+const clean=o=>{const r={};for(const [k,x] of Object.entries(o||{}))if(/^[a-z_0-9]+$/i.test(k)&&['string','boolean','number'].includes(typeof x))r[k]=x;return r};
+const slotKey=id=>'kompass-slot-'+id;
+function slotGet(id){try{return localStorage.getItem(slotKey(id))}catch(e){return null}}
+async function slotSave(){if(!sessKey||!G.id)return;try{localStorage.setItem(slotKey(G.id),b64(await seal(sessKey,await pack(v))));gateStored=true}catch(e){gateStored=false}}
 let v={},loaded=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -518,7 +571,7 @@ const viaSel=()=>VIA.map((_,i)=>i).filter(i=>v['via'+i]);
 const daysDone=()=>Array.from({length:7},(_,d)=>v['t_d'+d]).filter(Boolean).length;
 
 function restore(root){root.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]??''});root.querySelectorAll('input[type=radio]').forEach(el=>{el.checked=v[el.name]===el.value})}
-function persist(){if(loaded)return;try{if(v._save)localStorage.setItem(KEY,JSON.stringify(v));else localStorage.removeItem(KEY)}catch(e){}}
+function persist(){if(COACH||loaded||!sessKey)return;v._stage=G.stage;clearTimeout(saveT);saveT=setTimeout(slotSave,400)}
 
 function renderProfile(){
  const s=selfScores(),o=otherScores(),n=document.querySelectorAll('#items input:checked').length,m=center();
@@ -666,23 +719,22 @@ function applyGate(){
   if(n>G.stage){sec.dataset.locked='';if(!lb){lb=document.createElement('div');lb.className='lockbox';w.insertBefore(lb,w.querySelector('h2').nextSibling)}lb.innerHTML=`<b>Stufe ${n}: ${STAGES[n-1]}</b><p>Diese Stufe ist noch gesperrt. Dein Coach schaltet sie frei, wenn ihr ${n-1===G.stage?'die aktuelle Stufe':'die Stufen davor'} besprochen habt. Du bekommst dann einen Freischaltcode.</p>${n===G.stage+1?unlockUI():''}`}
   else{delete sec.dataset.locked;if(lb)lb.remove()}});
  document.querySelectorAll('nav a[data-stage]').forEach(a=>{const l=Number(a.dataset.stage)>G.stage;a.classList.toggle('locked',l);if(l)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled')});
- $('myid').textContent=G.id;
- $('planlist').innerHTML=STAGES.map((t,i)=>{const n=i+1,open=n<=G.stage,ok=open&&!doneCheck(n).length;return `<li><b>${n}</b><span>${t}${n===6?' <span class="note">(optional)</span>':''}</span><span class="st ${ok?'ok':open?'open':'lock'}">${ok?'erledigt':open?'offen':'gesperrt'}</span></li>`}).join('')+(gateStored?'':'<li><span></span><span class="note">Dieses Gerät speichert keine Daten. Sichere deinen Ergebniscode und übernimm ihn beim nächsten Mal unten unter „Stand übernehmen“.</span><span></span></li>');
+ $('myid').textContent=accCode(G.id);
+ $('planlist').innerHTML=STAGES.map((t,i)=>{const n=i+1,open=n<=G.stage,ok=open&&!doneCheck(n).length;return `<li><b>${n}</b><span>${t}${n===6?' <span class="note">(optional)</span>':''}</span><span class="st ${ok?'ok':open?'open':'lock'}">${ok?'erledigt':open?'offen':'gesperrt'}</span></li>`}).join('')+(gateStored?'':'<li><span></span><span class="note">Dieses Gerät konnte nicht speichern. Erstelle vor dem Schließen einen Ergebniscode, damit nichts verloren geht.</span><span></span></li>');
 }
-function renderFin(){
- document.querySelectorAll('[data-fin]').forEach(el=>{const n=Number(el.dataset.fin),m=doneCheck(n);
-  el.innerHTML=`<p><b>Stufe ${n}: ${m.length?'noch offen':'erledigt'}</b>${m.length?` <span class="note">Es fehlt noch: ${m.join(', ')}.</span>`:''}</p>`+(COACH?'':`<button class="finBtn" data-n="${n}">Stufe ${n} abschließen und Ergebniscode kopieren</button><p class="note finMsg" aria-live="polite"></p>`)})}
+const sendBox=n=>`<div class="send" data-n="${n}"><button class="mkCode">${n?`Stufe ${n} abschließen: Ergebniscode erstellen`:'Ergebniscode erstellen'}</button><div class="codeOut" hidden><label class="t">Dein Ergebniscode<textarea readonly class="codeTa" rows="5"></textarea></label><button class="cpCode">Kopieren</button><a class="mailCode btnlink" href="#">Per E-Mail senden</a><button class="shareCode ghost" hidden>Teilen</button><p class="note sendMsg" aria-live="polite"></p></div></div>`;
+function initFin(){document.querySelectorAll('[data-fin]').forEach(el=>{el.innerHTML='<p class="finStat"></p>'+(COACH?'':sendBox(Number(el.dataset.fin)))});if($('sendMain'))$('sendMain').innerHTML=sendBox(0)}
+function renderFin(){document.querySelectorAll('[data-fin]').forEach(el=>{const n=Number(el.dataset.fin),m=doneCheck(n);el.querySelector('.finStat').innerHTML=`<b>Stufe ${n}: ${m.length?'noch offen':'erledigt'}</b> <span class="note">${m.length?`Es fehlt noch: ${m.join(', ')}.`:(COACH?'':'Erstelle jetzt deinen Ergebniscode und schick ihn deinem Coach.')}</span>`})}
 function tryUnlock(inp,msg){const t=normId(inp.value);if(!t){msg.textContent='Bitte gib den Code ein, den du von deinem Coach bekommen hast.';return}
  let hit=0;for(let n=2;n<=7;n++)if(normId(ucode(G.id,n))===t)hit=n;
  if(!hit){msg.textContent='Dieser Code passt nicht zu deiner Kompass-ID '+G.id+'. Prüfe die Schreibweise oder frag deinen Coach.';return}
  if(hit<=G.stage){msg.textContent=`Stufe ${hit} ist schon freigeschaltet.`;return}
- G.stage=hit;gSave();v._stage=hit;persist();applyGate();renderFin();draw();location.hash=['','start','profil','training','fremdblick','entwicklung','perspektive','rueckblick'][hit]}
+ G.stage=hit;v._stage=hit;persist();applyGate();renderFin();draw();location.hash=['','start','profil','training','fremdblick','entwicklung','perspektive','rueckblick'][hit]}
 function refreshAll(){applyGate();renderFin();renderProfile();renderCoachAna();renderVia();renderTraining();renderJohari();renderDevPick();renderDevDetail();renderRiasec();renderConf();renderSummary();draw()}
 
 document.addEventListener('change',e=>handle(e.target));
 document.addEventListener('input',e=>{if(e.target.matches('[data-k]:is(textarea,input[type=text],input[type=date])'))handle(e.target)});
 function handle(el){
- if(el.id==='saveToggle'){v._save=el.checked;persist();return}
  const k=el.dataset.k||el.name;if(!k||el.id==='codeIn')return;
  if(el.type==='checkbox'){
   if(k.startsWith('sel')&&el.checked&&devSel().length>=2){el.checked=false;$('devmsg').textContent='Höchstens zwei Bereiche. Nimm erst einen anderen heraus.';return}
@@ -699,32 +751,76 @@ function handle(el){
  renderSummary();
 }
 
-const enc=o=>'KOMPASS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^KOMPASS1:/,'').replace(/\s+/g,'')))));
 async function copyOut(t,ok){try{await navigator.clipboard.writeText(t);$('outmsg').textContent=ok}catch(e){const f=$('fallback');f.hidden=false;f.value=t;f.style.minHeight='200px';f.focus();f.select();$('outmsg').textContent='Kopieren wurde blockiert. Markiere den Text unten und kopiere ihn von Hand.'}}
 $('copyBtn').onclick=()=>copyOut(fullText(),'Kopiert. Du kannst den Text jetzt in eine Notiz oder Nachricht einfügen.');
-const myCode=()=>{const o={...v,_id:G.id,_stage:G.stage};delete o._save;return enc(o)};
-if($('codeBtn'))$('codeBtn').onclick=()=>{copyOut(myCode(),'Ergebniscode kopiert. Schick ihn deinem Coach, zum Beispiel per Schulmail.')};
 if($('codeLoad')){
- $('codeLoad').onclick=()=>{try{const o=dec($('codeIn').value);if(!o||typeof o!=='object')throw 0;v={};for(const [k,x] of Object.entries(o))if(/^[a-z_0-9]+$/i.test(k)&&(typeof x==='string'||typeof x==='boolean'||typeof x==='number'))v[k]=x;loaded=true;restore(document);refreshAll();if(v._id){$('genId').value=v._id;renderGen()}$('codeMsg').textContent=`Geladen${T(v.s_name)?': '+T(v.s_name):''}. Die Daten werden nicht gespeichert.`;location.hash='profil'}catch(e){$('codeMsg').textContent='Der Code konnte nicht gelesen werden. Bitte vollständig kopieren lassen.'}};
+ $('codeLoad').onclick=async()=>{$('codeMsg').textContent='Wird gelesen …';try{const {id,data}=await readCode($('codeIn').value);v=clean(data);if(id)v._id=id;loaded=true;restore(document);refreshAll();if(v._id){$('genId').value=accCode(v._id);renderGen();stTouch(v._id,v)}$('codeMsg').textContent=`Geladen${T(v.s_name)?': '+T(v.s_name):''}, freigeschaltet bis Stufe ${v._stage||1}. Die Daten werden nicht gespeichert.`;location.hash='profil'}catch(e){$('codeMsg').textContent='Der Code konnte nicht gelesen werden. Er ist unvollständig oder stammt nicht aus deiner Schülerversion.'}};
  $('codeClear').onclick=()=>{$('codeIn').value='';v={};loaded=false;restore(document);refreshAll();$('codeMsg').textContent='Geleert.'};
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.classList.contains('unlockBtn')){const box=b.closest('.lockbox,#fahrplan');tryUnlock(box.querySelector('.unlockIn'),box.querySelector('.unlockMsg'))}
- if(b.classList.contains('finBtn')){const n=Number(b.dataset.n),m=doneCheck(n),msg=b.parentElement.querySelector('.finMsg'),t=myCode();
-  const say=m.length?'Kopiert. Es fehlt zwar noch etwas, aber dein Coach kann sich den Stand ansehen. Schick ihm den Code.':'Geschafft! Der Ergebniscode ist kopiert. Schick ihn jetzt deinem Coach, zum Beispiel per Schulmail. Er schickt dir dann den Code für die nächste Stufe.';
-  navigator.clipboard.writeText(t).then(()=>{msg.textContent=say}).catch(()=>{msg.textContent='Kopieren wurde blockiert. Nutze unter „Ergebnis“ das Textfeld.';const f=$('fallback');f.hidden=false;f.value=t;f.style.minHeight='160px'})}
+ if(b.classList.contains('mkCode')){const box=b.closest('.send'),n=Number(box.dataset.n),out=box.querySelector('.codeOut'),msg=box.querySelector('.sendMsg'),ta=box.querySelector('.codeTa');b.disabled=true;b.textContent='Code wird erstellt …';
+  makeCode().then(code=>{ta.value=code;out.hidden=false;b.disabled=false;b.textContent=n?`Code für Stufe ${n} neu erstellen`:'Code neu erstellen';
+   const nm=T(v.s_name),to=T(v.coach_mail)||COACH_MAIL,sub=`Mein Kompass: ${n?'Stufe '+n+' abgeschlossen':'Zwischenstand'}${nm?' ('+nm+')':''}`,body=`Hallo,\n\nhier ist mein Ergebniscode${n?' für Stufe '+n:''}:\n\n${code}\n\nViele Grüße\n${nm}`;
+   box.querySelector('.mailCode').href='mailto:'+to+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body);
+   const sh=box.querySelector('.shareCode');if(navigator.share){sh.hidden=false;sh.onclick=()=>navigator.share({title:sub,text:body}).catch(()=>{})}
+   msg.textContent=(to?`„Per E-Mail senden“ öffnet dein Mailprogramm mit einer fertigen Nachricht an ${to}. `:'Trag im Fahrplan die E-Mail-Adresse deines Coaches ein, dann wird sie automatisch eingesetzt. ')+'Öffnet sich kein Mailprogramm, kopiere den Code und füge ihn selbst in eine E-Mail ein.';
+   ta.focus();ta.select()}).catch(()=>{b.disabled=false;b.textContent='Erneut versuchen';msg.textContent='Der Code konnte nicht erstellt werden. Bitte lade die Seite neu.'})}
+ if(b.classList.contains('cpCode')){const box=b.closest('.send'),ta=box.querySelector('.codeTa'),msg=box.querySelector('.sendMsg');ta.focus();ta.select();
+  navigator.clipboard.writeText(ta.value).then(()=>{msg.textContent='Kopiert. Füge den Code jetzt in eine E-Mail an deinen Coach ein.'}).catch(()=>{let ok=false;try{ok=document.execCommand('copy')}catch(e){}msg.textContent=ok?'Kopiert. Füge den Code jetzt in eine E-Mail an deinen Coach ein.':'Der Code ist markiert. Halte den Finger darauf und wähle „Kopieren“.'})}
+ if(b.classList.contains('stAct'))stAction(b);
  if(b.classList.contains('genCopy')){const t=b.dataset.t;navigator.clipboard.writeText(t).then(()=>{$('genMsg').textContent='Nachricht kopiert.'}).catch(()=>{$('genMsg').textContent=t})}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('unlockIn')){const box=e.target.closest('.lockbox,#fahrplan');tryUnlock(e.target,box.querySelector('.unlockMsg'))}});
-function renderGen(){if(!COACH)return;const id=normId($('genId').value);
- if(id.length<6){$('genList').innerHTML='';$('genState').textContent='Die Kompass-ID hat sechs Zeichen.';return}
+function renderGen(){if(!COACH)return;const raw=$('genId').value,id=parseAcc(raw)||(normId(raw).length===6?normId(raw):'');
+ if(id.length<6){$('genList').innerHTML='';$('genState').textContent=raw?'Kein gültiger Zugangscode.':'';return}
  $('genState').textContent=v._id&&normId(v._id)===id&&v._stage?`Geladener Stand: Stufe ${v._stage} ist freigeschaltet.`:'';
  const nm=T(v.s_name)&&normId(v._id)===id?' '+T(v.s_name):'';
- $('genList').innerHTML=`<table class="stack"><thead><tr><th>Stufe</th><th>Code</th><th>Nachricht</th></tr></thead><tbody>${STAGES.slice(1).map((t,i)=>{const n=i+2,c=ucode(id,n),msg=`Hallo${nm}, Stufe ${n} „${t}“ ist jetzt für dich frei. Öffne deinen Kompass und gib unter „Dein Fahrplan“ diesen Code ein: ${c}`;return `<tr><td>${n}: ${t}</td><td><code class="id">${c}</code></td><td><button class="genCopy ghost" data-t="${esc(msg)}">Nachricht kopieren</button></td></tr>`}).join('')}</tbody></table>`}
+ $('genList').innerHTML=`<table class="stack"><thead><tr><th>Stufe</th><th>Code</th><th>Nachricht</th></tr></thead><tbody>${STAGES.slice(1).map((t,i)=>{const n=i+2,c=ucode(id,n),msg=`Hallo${nm}, Stufe ${n} „${t}“ ist jetzt für dich frei. Melde dich in deinem Kompass an und gib unter „Dein Fahrplan“ diesen Freischaltcode ein: ${c}`;return `<tr><td>${n}: ${t}</td><td><code class="id">${c}</code></td><td><button class="genCopy ghost" data-t="${esc(msg)}">Nachricht kopieren</button></td></tr>`}).join('')}</tbody></table>`}
 if($('genId'))$('genId').addEventListener('input',renderGen);
-if($('selfLoad'))$('selfLoad').onclick=()=>{try{const o=dec($('selfCode').value);if(!o||typeof o!=='object')throw 0;const keep=v._save;v={};for(const [k,x] of Object.entries(o))if(/^[a-z_0-9]+$/i.test(k)&&(typeof x==='string'||typeof x==='boolean'||typeof x==='number'))v[k]=x;v._save=keep;
- if(o._id){G.id=normId(o._id);G.stage=Math.max(1,Math.min(7,Number(o._stage)||1));gSave()}persist();restore(document);refreshAll();$('selfMsg').textContent='Dein Stand wurde übernommen.'}catch(e){$('selfMsg').textContent='Der Code konnte nicht gelesen werden. Bitte vollständig einfügen.'}};
+if($('selfLoad'))$('selfLoad').onclick=async()=>{try{const {id,data}=await readCode($('selfCode').value);if(id!==G.id){$('selfMsg').textContent='Dieser Ergebniscode gehört zu einem anderen Zugangscode.';return}
+ G.stage=Math.max(G.stage,Math.min(7,Number(data._stage)||1));v=clean(data);persist();restore(document);refreshAll();$('selfMsg').textContent='Dein Stand wurde übernommen.'}catch(e){$('selfMsg').textContent='Der Code konnte nicht gelesen werden. Bitte vollständig einfügen.'}};
+// ---------- Coach: Schülerliste
+const CL='kompass-coach-list';let SL=[];
+function stLoad(){try{SL=JSON.parse(localStorage.getItem(CL)||'[]');if(!Array.isArray(SL))SL=[]}catch(e){SL=[]}}
+function stSave(){try{localStorage.setItem(CL,JSON.stringify(SL))}catch(e){$('stMsg').textContent='Die Liste konnte in diesem Browser nicht gespeichert werden. Erstelle eine Sicherung.'}}
+function stTouch(id,data){let e=SL.find(x=>x.id===id);if(!e){e={id,name:T(data.s_name)||'ohne Namen',note:'',stage:1};SL.push(e)}e.stage=Math.max(e.stage||1,Number(data._stage)||1);e.last=new Date().toLocaleDateString('de-DE');stSave();stRender()}
+function stOut(text,msg){$('stOutWrap').hidden=false;const ta=$('stOut');ta.value=text;ta.focus();ta.select();navigator.clipboard.writeText(text).then(()=>{$('stMsg').textContent=msg+' Die Nachricht ist kopiert.'}).catch(()=>{$('stMsg').textContent=msg+' Die Nachricht steht oben markiert zum Kopieren bereit.'})}
+function welcome(e){const m=T($('coachMail').value);return `Hallo ${e.name},\n\nfür unser Coaching bekommst du deine persönliche Kompass-Seite.\n\n1. Öffne ${STUDENT_URL}\n2. Gib deinen Zugangscode ein: ${accCode(e.id)}\n3. Lege beim ersten Öffnen ein eigenes Passwort fest und merk es dir gut. Ohne dein Passwort kann niemand deine Seite öffnen, auch ich nicht.${m?`\n4. Trag im Fahrplan als E-Mail-Adresse deines Coaches ${m} ein. Dorthin schickst du mir deine Ergebniscodes.`:''}\n\nZu Beginn ist Stufe 1 frei. Die weiteren Stufen schalte ich nach unseren Gesprächen frei.\n\nViele Grüße`}
+function stRender(){if(!COACH)return;$('stList').innerHTML=SL.length?`<table class="stack"><thead><tr><th>Name</th><th>Zugangscode</th><th>Stand</th><th>Aktionen</th></tr></thead><tbody>${SL.map((e,i)=>{const st=e.stage||1,nx=Math.min(7,st+1);return `<tr><td><b>${esc(e.name)}</b>${e.note?`<br><span class="note">${esc(e.note)}</span>`:''}</td><td><code class="id">${accCode(e.id)}</code></td><td>bis Stufe ${st} frei${e.last?`<br><span class="note">Code geladen am ${esc(e.last)}</span>`:''}</td><td><button class="ghost stAct" data-a="welcome" data-i="${i}">Zugangsnachricht</button>${st<7?`<button class="stAct" data-a="next" data-i="${i}">Stufe ${nx} freischalten</button>`:''}<button class="ghost stAct" data-a="codes" data-i="${i}">Alle Codes</button><button class="ghost stAct" data-a="del" data-i="${i}">Entfernen</button></td></tr>`}).join('')}</tbody></table>`:'<p class="note">Noch keine Schülerinnen oder Schüler angelegt.</p>'}
+function stAction(b){const e=SL[Number(b.dataset.i)];if(!e)return;const a=b.dataset.a;
+ if(a==='welcome')stOut(welcome(e),`Zugangsnachricht für ${e.name}.`);
+ if(a==='next'){const nx=Math.min(7,(e.stage||1)+1),c=ucode(e.id,nx);e.stage=nx;stSave();stRender();stOut(`Hallo ${e.name},\n\nStufe ${nx} „${STAGES[nx-1]}“ ist jetzt für dich frei. Melde dich in deinem Kompass an und gib unter „Dein Fahrplan“ diesen Freischaltcode ein:\n\n${c}\n\nViele Grüße`,`Freischaltcode für ${e.name}, Stufe ${nx}: ${c}.`)}
+ if(a==='codes'){$('genId').value=accCode(e.id);renderGen();location.hash='laden';setTimeout(()=>$('genList').scrollIntoView(),50)}
+ if(a==='del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich entfernen?';return}SL.splice(Number(b.dataset.i),1);stSave();stRender();$('stMsg').textContent=`${e.name} wurde aus der Liste entfernt. Der Zugangscode funktioniert weiterhin.`}}
+function stInit(){stLoad();try{$('coachMail').value=localStorage.getItem('kompass-coach-mail')||''}catch(e){}
+ $('coachMail').addEventListener('input',()=>{try{localStorage.setItem('kompass-coach-mail',$('coachMail').value)}catch(e){}});
+ $('stAdd').onclick=()=>{const n=T($('stName').value);if(!n){$('stMsg').textContent='Bitte einen Vornamen eintragen.';return}let id;do{id=newId()}while(SL.some(x=>x.id===id));const e={id,name:n,note:T($('stNote').value),stage:1};SL.push(e);stSave();stRender();$('stName').value='';$('stNote').value='';stOut(welcome(e),`Zugang für ${n} erstellt.`)};
+ $('stBackup').onclick=()=>stOut('KOMPASSLISTE.'+b64(te.encode(JSON.stringify(SL))),'Sicherung erstellt. Speichere den Text an einem geschützten Ort.');
+ $('stRestore').onclick=()=>{try{const t=$('stImp').value.replace(/\s+/g,'').replace(/^KOMPASSLISTE\./,''),arr=JSON.parse(td.decode(unb64(t)));let n=0;arr.forEach(x=>{if(x&&/^[A-Z0-9]{6}$/.test(x.id)&&!SL.some(y=>y.id===x.id)){SL.push({id:x.id,name:String(x.name||'ohne Namen'),note:String(x.note||''),stage:Number(x.stage)||1,last:x.last?String(x.last):''});n++}});stSave();stRender();$('stBkMsg').textContent=`${n} Einträge wiederhergestellt.`}catch(e){$('stBkMsg').textContent='Die Sicherung konnte nicht gelesen werden.'}};
+ stRender()}
+// ---------- Schüler: Anmeldung
+let lgMode='login';
+function setupMode(on){lgMode=on?'setup':'login';$('lgPw2Wrap').hidden=!on;$('lgRestoreWrap').hidden=!on;$('lgBtn').textContent=on?'Seite einrichten':'Anmelden';$('loginIntro').textContent=on?'Willkommen! Lege jetzt ein eigenes Passwort fest, mindestens 6 Zeichen. Merk es dir gut, niemand sonst kann es zurücksetzen.':'Melde dich mit dem Zugangscode von deinem Coach und deinem Passwort an.';$('lgPw').autocomplete=on?'new-password':'current-password'}
+function showLogin(){document.body.classList.add('out');setupMode(false);$('lgPw').value='';$('lgPw2').value='';$('lgMsg').textContent='';let last='';try{last=localStorage.getItem('kompass-last')||''}catch(e){}const h=location.hash.match(/^#zugang-([A-Za-z0-9-]+)$/);if(h)last=h[1];$('lgCode').value=last;const id=parseAcc(last);if(id&&!slotGet(id))setupMode(true)}
+function startSession(id,data){G={id,stage:Math.max(1,Math.min(7,Number(data._stage)||1))};v=data;v._stage=G.stage;loaded=false;try{localStorage.setItem('kompass-last',accCode(id))}catch(e){}document.body.classList.remove('out');$('lgPw').value='';$('lgPw2').value='';$('lgRestore').value='';$('lgMsg').textContent='';restore(document);refreshAll();scrollTo(0,0)}
+function initLogin(){
+ $('lgCode').addEventListener('input',()=>{const id=parseAcc($('lgCode').value);setupMode(!!id&&!slotGet(id))});
+ $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const id=parseAcc($('lgCode').value),pw=$('lgPw').value,msg=$('lgMsg');
+  if(!id){msg.textContent='Dieser Zugangscode ist ungültig. Prüfe die Schreibweise oder frag deinen Coach.';return}
+  const slot=slotGet(id);
+  if(slot){if(lgMode==='setup')setupMode(false);msg.textContent='Wird geöffnet …';try{const key=await kdf(pw,'kompass-slot|'+id,150000),data=await unpack(await unseal(key,unb64(slot)));sessKey=key;startSession(id,clean(data))}catch(err){msg.textContent='Das Passwort ist falsch.'}return}
+  if(lgMode!=='setup'){setupMode(true);msg.textContent='Für diesen Zugangscode gibt es auf diesem Gerät noch keine Seite. Lege ein Passwort fest.';return}
+  if(pw.length<6){msg.textContent='Das Passwort braucht mindestens 6 Zeichen.';return}
+  if(pw!==$('lgPw2').value){msg.textContent='Die beiden Passwörter stimmen nicht überein.';return}
+  let data={};const rc=T($('lgRestore').value);
+  if(rc){try{const r=await readCode(rc);if(r.id!==id){msg.textContent='Dieser Ergebniscode gehört zu einem anderen Zugangscode.';return}data=clean(r.data)}catch(err){msg.textContent='Der Ergebniscode konnte nicht gelesen werden.';return}}
+  msg.textContent='Wird eingerichtet …';sessKey=await kdf(pw,'kompass-slot|'+id,150000);startSession(id,data);await slotSave()});
+ $('lgReset').onclick=()=>{const b=$('lgReset'),m=$('lgResetMsg'),id=parseAcc($('lgCode').value);if(!id){m.textContent='Gib oben zuerst deinen Zugangscode ein.';return}
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Ja, alten Stand löschen';m.textContent='Bist du sicher? Dein Stand auf diesem Gerät wird gelöscht.';return}
+  try{localStorage.removeItem(slotKey(id))}catch(e){}delete b.dataset.sure;b.textContent='Seite auf diesem Gerät neu einrichten';setupMode(true);m.textContent='Gelöscht. Lege oben ein neues Passwort fest. Mit deinem letzten Ergebniscode holst du deinen Stand zurück.'};
+ $('logout').onclick=async()=>{clearTimeout(saveT);await slotSave();sessKey=null;v={};G={id:'',stage:1};restore(document);showLogin()};
+ showLogin()}
 let dl=null;
 const fname=ext=>'Mein-Kompass-'+(T(v.s_name)?T(v.s_name).replace(/[^\p{L}\p{N}]+/gu,'-')+'-':'')+new Date().toLocaleDateString('de-DE').replace(/\./g,'-')+'.'+ext;
 async function save(name,data){if(!dl)return;try{await dl.save({filename:name,data});$('outmsg').textContent='Datei gesichert.'}catch(e){$('outmsg').textContent='Die Datei wurde nicht gespeichert. Nutze sonst „Text kopieren“.'}}
@@ -737,13 +833,11 @@ $('printBtn').onclick=()=>window.print();
 
 $('resetBtn').onclick=()=>{$('dlg').hidden=false;$('dlgNo').focus()};
 $('dlgNo').onclick=()=>{$('dlg').hidden=true};
-$('dlgYes').onclick=()=>{v={};loaded=false;try{localStorage.removeItem(KEY)}catch(e){}$('saveToggle').checked=false;restore(document);refreshAll();$('dlg').hidden=true;$('fallback').hidden=true;$('outmsg').textContent='Alle Antworten wurden gelöscht.';location.hash='start'};
+$('dlgYes').onclick=()=>{v={_stage:G.stage,coach_mail:v.coach_mail};loaded=false;persist();restore(document);refreshAll();$('dlg').hidden=true;$('fallback').hidden=true;$('outmsg').textContent='Alle Antworten wurden gelöscht.';location.hash='start'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').hidden=true});
 
-if(!COACH){gLoad();let had=false;try{const st=localStorage.getItem(KEY);if(st){v=JSON.parse(st)||{};v._save=true;had=true}}catch(e){v={}}if(!had&&!localStorage_tried())v._save=true}
-$('saveToggle').checked=!!v._save;if(!COACH){try{localStorage.setItem('mein-kompass-seen','1')}catch(e){}persist()}
-if(COACH)$('saveToggle').closest('label').hidden=true;
-restore(document);refreshAll();
+initFin();
+if(COACH){restore(document);refreshAll();stInit()}else initLogin();
 }
 </script>
 </body>
