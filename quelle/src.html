@@ -78,6 +78,19 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
 details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
 .refs li{margin-bottom:8px;font-size:15px}
 table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-weight:600}
+.task{background:var(--card);border:2px solid var(--deep);border-radius:14px;padding:14px 18px;margin:16px 0}
+.task>b{font-size:17px}.task .dur{color:var(--mut);font-size:14px;margin-left:6px}
+.task ol{margin:8px 0 6px;padding-left:22px}.task li{margin:4px 0}
+.task .done{margin:6px 0 0;font-size:15px;color:var(--accd);font-weight:600}
+.lockbox{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:18px;margin:10px 0}
+section[data-locked] .wrap>*:not(.lockbox):not(.step):not(h2){display:none!important}
+.scroll a.locked{opacity:.4}
+.plan{list-style:none;padding:0;margin:10px 0}.plan li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);align-items:center}
+.plan .st{font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.st.ok{background:var(--deep);color:#fff}.st.open{background:var(--sky)}.st.lock{border:1px dashed var(--mut);color:var(--mut)}
+.codeIn{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.codeIn input{max-width:220px;text-transform:uppercase;letter-spacing:.08em}
+.stepdone{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(--sky);padding:2px 8px;border-radius:6px}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:20}
 .dlg[hidden]{display:none}
 .dlg div{background:var(--card);border-radius:16px;padding:22px;max-width:420px}
@@ -105,7 +118,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
 </div></header>
 
 <nav aria-label="Module"><div class="scroll">
- <!--C--><a href="#laden">Laden</a><!--/C--><a href="#start">Start</a><a href="#staerken">Stärken</a><a href="#profil">Profil</a><a href="#training">Training</a><a href="#fremdblick">Fremdblick</a><a href="#entwicklung">Entwicklung</a><a href="#ziel">Ziel</a><a href="#perspektive">Perspektive</a><a href="#ergebnis">Ergebnis</a><a href="#rueckblick">Rückblick</a><!--C--><a href="#coach">Leitfaden</a><!--/C-->
+ <!--C--><a href="#laden">Laden</a><!--/C--><a href="#start" data-stage="1">Start</a><a href="#staerken" data-stage="1">Stärken</a><a href="#profil" data-stage="2">Profil</a><a href="#training" data-stage="3">Training</a><a href="#fremdblick" data-stage="4">Fremdblick</a><a href="#entwicklung" data-stage="5">Entwicklung</a><a href="#ziel" data-stage="5">Ziel</a><a href="#perspektive" data-stage="6">Perspektive</a><a href="#ergebnis" data-stage="1">Ergebnis</a><a href="#rueckblick" data-stage="7">Rückblick</a><!--C--><a href="#coach">Leitfaden</a><!--/C-->
 </div></nav>
 
 <main>
@@ -116,11 +129,27 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
  <label class="t">Ergebniscode<textarea id="codeIn" placeholder="KOMPASS1:…"></textarea></label>
  <button id="codeLoad">Laden</button><button id="codeClear" class="ghost">Leeren</button>
  <p class="note" id="codeMsg" aria-live="polite"></p>
+ <h3>Freischaltcodes erstellen</h3>
+ <p>Die Schülerversion zeigt zunächst nur Stufe 1. Jede weitere Stufe öffnet sich mit einem Code, der an die Kompass-ID des Schülers gebunden ist. Ein Code schaltet seine Stufe und alle davor frei. Die ID steht in der Schülerversion unter „Dein Fahrplan“ und im Ergebniscode. Nach dem Laden eines Ergebniscodes wird sie automatisch eingetragen.</p>
+ <label class="t">Kompass-ID des Schülers<input type="text" id="genId" autocomplete="off" spellcheck="false" style="max-width:220px;text-transform:uppercase;letter-spacing:.08em"></label>
+ <p class="note" id="genState"></p>
+ <div id="genList"></div>
+ <p class="note" id="genMsg" aria-live="polite"></p>
+ <p class="note">Die Codes verhindern ein versehentliches Vorspringen. Gegen gezieltes Umgehen schützen sie nicht, denn die App läuft ohne Server.</p>
 </div></section><!--/C-->
 
-<section class="band" id="start"><div class="wrap">
- <div class="step">Schritt 1</div>
+<section class="band" id="start" data-stage="1"><div class="wrap">
+ <div class="step">Stufe 1</div>
  <h2>Bevor es losgeht</h2>
+ <!--S--><div class="card" id="fahrplan"><b>Dein Fahrplan</b>
+  <p class="note">Das Coaching hat sieben Arbeitsstufen. Dein Coach schaltet die nächste Stufe frei, sobald ihr die vorige besprochen habt. So machst du immer nur einen Schritt auf einmal.</p>
+  <ul class="plan" id="planlist"></ul>
+  <p>Deine Kompass-ID: <code class="id" id="myid"></code></p>
+  <p class="note">Dein Coach braucht diese ID, um dir Freischaltcodes zu erstellen. Sie steht auch in deinem Ergebniscode.</p>
+  <div class="codeIn"><label class="t" style="margin:0">Freischaltcode<input type="text" class="unlockIn" autocomplete="off" spellcheck="false" placeholder="z. B. 2-K7PQX"></label><button class="unlockBtn">Freischalten</button></div>
+  <p class="note unlockMsg" aria-live="polite"></p>
+ </div><!--/S-->
+ <div class="task"><b>Dein Auftrag</b><span class="dur">etwa 10 Minuten</span><ol><li>Lies den Text unter diesem Kasten.</li><li>Entscheide, ob deine Antworten auf diesem Gerät gespeichert werden sollen. Das Coaching läuft über mehrere Wochen, auf deinem eigenen Handy ist Speichern sinnvoll.</li><li>Beantworte die drei Fragen unten in ganzen Sätzen.</li></ol><p class="done">Fertig, wenn alle drei Fragen beantwortet sind. Danach geht es direkt mit dem Stärkencheck weiter.</p></div>
  <p>Hier gibt es keine richtigen oder falschen Antworten. Du entscheidest selbst, was du später im Coachinggespräch zeigst. Denk beim Ausfüllen an die letzten vier bis sechs Wochen und beschreibe, wie du dich wirklich verhältst, nicht wie du gern wärst.</p>
  <label class="chk noprint"><input type="checkbox" id="saveToggle"><span>Antworten auf diesem Gerät zwischenspeichern. Sie bleiben nur in diesem Browser und werden nirgendwohin gesendet. Auf einem geteilten Schulgerät besser ausgeschaltet lassen.</span></label>
  <label class="t">Vorname (freiwillig)<input type="text" data-k="s_name"></label>
@@ -128,25 +157,31 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
  <label class="t">Was kostet dich im Moment besonders viel Kraft?<textarea data-k="s_kraft"></textarea></label>
  <label class="t">Was erhoffst du dir von diesem Coaching?<textarea data-k="s_wunsch"></textarea></label>
  <p class="note">Wenn dich gerade etwas stark belastet, sprich mit einer Person deines Vertrauens, der Beratungslehrkraft oder der Schulsozialarbeit. Die Nummer gegen Kummer ist kostenlos und anonym erreichbar: 116 111.</p>
+ <!--S--><details class="noprint"><summary>Stand von einem anderen Gerät übernehmen</summary>
+  <p class="note">Füge hier deinen eigenen Ergebniscode ein. Deine Antworten, deine ID und deine freigeschalteten Stufen werden übernommen.</p>
+  <textarea id="selfCode" placeholder="KOMPASS1:…"></textarea><button id="selfLoad" class="ghost">Übernehmen</button>
+  <p class="note" id="selfMsg" aria-live="polite"></p>
+ </details><!--/S-->
  <!--C--><div class="ch"><b>Coachhinweis: Einstieg</b><p>Freiwilligkeit und Vertraulichkeit ausdrücklich klären: Was bleibt im Gespräch, was erfährt wer? Die Startfragen sind ein Türöffner. Mit dem anfangen, was gut läuft, schafft eine ressourcenorientierte Grundstimmung. Bei Antworten zur Belastung aufmerksam sein: Coaching ersetzt keine Beratung oder Therapie.</p><p>Frage: „Was müsste am Ende unserer Treffen anders sein, damit sich das für dich gelohnt hat?“</p></div><!--/C-->
 </div></section>
 
-<section class="band" id="staerken"><div class="wrap">
- <div class="step">Schritt 2</div>
+<section class="band" id="staerken" data-stage="1"><div class="wrap">
+ <div class="step">Stufe 1</div>
  <h2>Stärkencheck</h2>
- <p>40 Aussagen aus zehn Bereichen. Wähle, wie häufig das auf dich zutrifft.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 15 Minuten</span><ol><li>Lies jede Aussage und denk dabei an die letzten vier bis sechs Wochen.</li><li>Wähle die Zahl, die am besten zu deinem tatsächlichen Verhalten passt. Antworte spontan und ehrlich.</li><li>Wähle „?“ nur, wenn du eine Aussage wirklich nicht einschätzen kannst.</li><li>Klicke unten auf „Stufe 1 abschließen“ und schick deinem Coach den Ergebniscode.</li></ol><p class="done">Fertig, wenn der Zähler 40 von 40 zeigt.</p></div>
  <p class="legend">1 trifft gar nicht zu · 2 selten · 3 teilweise · 4 meistens · 5 fast immer · ? kann ich nicht beurteilen</p>
  <progress id="prog" max="40" value="0"></progress>
  <p class="note" id="count">0 von 40 beantwortet</p>
  <!--C--><div class="ch"><b>Coachhinweis: Ausfüllen</b><p>Am besten vorab zu Hause oder in Ruhe allein ausfüllen lassen, nicht unter Beobachtung. Hinweis geben: tatsächliches Verhalten bewerten, nicht das Wunschbild. „?“ ist ausdrücklich erlaubt und besser als Raten.</p></div><!--/C-->
  <div id="items"></div>
- <p><a href="#profil">Weiter zu deinem Profil</a></p>
+<div class="stepdone noprint" data-fin="1"></div>
 </div></section>
 
-<section class="band" id="profil"><div class="wrap">
- <div class="step">Schritt 3</div>
+<section class="band" id="profil" data-stage="2"><div class="wrap">
+ <div class="step">Stufe 2</div>
  <h2>Dein Stärkenprofil</h2>
  <p>Die Balken zeigen, wie häufig du ein Verhalten bei dir beobachtest. Die gestrichelte Linie ist deine persönliche Mitte, der Durchschnitt über alle Bereiche. Was deutlich rechts davon liegt, ist eine relative Stärke. Was deutlich links liegt, ist ein mögliches Entwicklungsfeld. Ein niedriger Wert heißt nicht, dass du etwas nicht kannst. Oft fehlten Gelegenheit, Übung oder Unterstützung.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 20 Minuten</span><ol><li>Sieh dir dein Profil an. Welche drei Bereiche liegen vorn, welche hinten?</li><li>Lies die Beschreibungen deiner drei stärksten Bereiche.</li><li>Beantworte die drei Fragen ganz unten. Nenne jeweils ein konkretes Beispiel aus Schule, Sport oder Freizeit.</li><li>Freiwillig: Mach den VIA-Test und kreuze deine fünf stärksten Stärken an.</li></ol><p class="done">Fertig, wenn du zu jeder der drei Fragen mindestens zwei Sätze geschrieben hast.</p></div>
  <div id="profile"></div>
  <div id="topcards"></div>
  <h3>Deine Kompetenzbereiche</h3>
@@ -163,12 +198,14 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
  <label class="t">Wann hast du eine deiner Top-Stärken zuletzt gezeigt? Beschreibe die Situation.<textarea data-k="r_beleg"></textarea></label>
  <label class="t">Was überrascht dich am Ergebnis?<textarea data-k="r_ueberr"></textarea></label>
  <label class="t">Was möchtest du an dir ausdrücklich so behalten, wie es ist?<textarea data-k="r_behalten"></textarea></label>
+ <div class="stepdone noprint" data-fin="2"></div>
 </div></section>
 
-<section class="band" id="training"><div class="wrap">
- <div class="step">Schritt 4</div>
+<section class="band" id="training" data-stage="3"><div class="wrap">
+ <div class="step">Stufe 3</div>
  <h2>Stärkentraining: sieben Tage</h2>
  <p>Stärken wachsen, wenn man sie bewusst einsetzt. Die bekannteste Übung dazu ist gut untersucht: Eine Woche lang setzt du jeden Tag eine Stärke auf eine neue Weise ein. Studien zeigen danach mehr Zufriedenheit, und die Stärke wird häufiger genutzt. Du kannst auch einen schwächeren Bereich trainieren. Auch das hat in Studien gewirkt.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">sieben Tage, täglich etwa 5 Minuten</span><ol><li>Wähle unten eine Stärke aus.</li><li>Lies die Ideen und schreib deinen eigenen Plan für die Woche auf.</li><li>Setz die Stärke jeden Tag auf eine neue Art ein, also anders als sonst.</li><li>Hake jeden Tag ab und schreib in einem Satz auf, was du getan hast.</li><li>Beantworte nach sieben Tagen die beiden Fragen am Ende.</li></ol><p class="done">Fertig, wenn mindestens fünf Tage eingetragen sind und die Abschlussfragen beantwortet sind.</p></div>
  <label class="t">Welche Stärke trainierst du?<select data-k="t_cat" id="tcat"></select></label>
  <div id="tideas"></div>
  <label class="t">Mein eigener Plan für diese Woche:<textarea data-k="t_plan" placeholder="z. B. Ich bringe in jeder Unterrichtsstunde eine eigene Frage ein."></textarea></label>
@@ -183,36 +220,41 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
  <div id="tcount"></div>
  <label class="t">Was hat sich verändert? Was war leicht, was schwer?<textarea data-k="t_refl"></textarea></label>
  <label class="t">Wie willst du die Stärke weiter nutzen?<textarea data-k="t_next"></textarea></label>
+ <div class="stepdone noprint" data-fin="3"></div>
  <!--C--><div class="ch"><b>Coachhinweis: Stärkentraining</b><p>Gemeinsam eine Stärke auswählen und die erste Umsetzung für morgen konkret planen. Wichtig ist „neu“: nicht das, was die Person ohnehin tut. Im Folgetermin das Protokoll ansehen: Wann hat es geklappt, was war anders an diesen Tagen? Werden weniger als drei Tage erreicht, die Übung verkleinern statt bewerten.</p><p>Zur Wirkung: Die Meta-Analyse von Schutte und Malouff (2019) findet für Signaturstärken-Interventionen positive Effekte auf Wohlbefinden. Proyer und Kollegen (2015) fanden Effekte auch beim Training schwächerer Stärken. Die Effekte sind moderat, die Studienlage für Jugendliche ist noch dünn.</p></div><!--/C-->
 </div></section>
 
-<section class="band" id="fremdblick"><div class="wrap">
- <div class="step">Schritt 5</div>
+<section class="band" id="fremdblick" data-stage="4"><div class="wrap">
+ <div class="step">Stufe 4</div>
  <h2>Der Blick von außen</h2>
  <p>Andere sehen manchmal Stärken, die du selbst übersiehst. Gib dein Gerät einer Person, die dich gut kennt, etwa einer Freundin, einem Elternteil, einer Trainerin oder Lehrkraft. Sie schätzt dich in zehn Bereichen ein. Dieser Schritt ist freiwillig.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 10 Minuten, zusammen mit einer anderen Person</span><ol><li>Such dir eine Person aus, die dich gut kennt.</li><li>Trag ihren Namen oder ihre Rolle ein und gib ihr dein Gerät. Sie kreuzt die zehn Bereiche an, ohne dass du zuschaust.</li><li>Schaut euch danach zusammen den Vergleich an und sprecht über die Unterschiede.</li><li>Schreib auf, was du aus dem Gespräch mitnimmst.</li></ol><p class="done">Fertig, wenn alle zehn Bereiche bewertet sind und das letzte Feld ausgefüllt ist.</p></div>
  <label class="t">Wer schätzt dich ein? (Vorname oder Rolle)<input type="text" data-k="o_name"></label>
  <p class="legend">Frage an die Person: Wie stark zeigt sich das im Alltag? 1 kaum · 5 sehr deutlich</p>
  <div id="other"></div>
  <h3>Vergleich</h3>
  <div id="johari"></div>
  <label class="t">Was nimmst du aus dem Blick von außen mit?<textarea data-k="o_mit"></textarea></label>
+ <div class="stepdone noprint" data-fin="4"></div>
  <!--C--><div class="ch"><b>Coachhinweis: Fremdblick</b><p>Die Auswertung folgt dem Johari-Fenster. Abweichungen ab einem Punkt werden markiert. „Vielleicht unterschätzt“ ist oft der stärkste Gesprächsanlass: „Was glaubst du, hat die Person da gesehen?“ Bei „Gesprächsanlass“ nicht korrigieren, sondern neugierig fragen, in welchen Situationen die Person die Stärke zeigt, die andere nicht sehen. Die Fremdeinschätzung ist eine Einzelmeinung, kein Urteil.</p></div><!--/C-->
 </div></section>
 
-<section class="band" id="entwicklung"><div class="wrap">
- <div class="step">Schritt 6</div>
+<section class="band" id="entwicklung" data-stage="5"><div class="wrap">
+ <div class="step">Stufe 5</div>
  <h2>Woran will ich arbeiten?</h2>
  <p>Wähle höchstens zwei Bereiche. Die Liste beginnt mit deinen niedrigsten Werten, entscheidend ist aber, was dir selbst wichtig ist.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 10 Minuten</span><ol><li>Wähle einen Bereich aus, an dem du arbeiten willst. Höchstens zwei.</li><li>Gib auf der Skala an, wo du heute stehst.</li><li>Beantworte die vier Fragen. Denk an konkrete Situationen aus den letzten Wochen.</li><li>Mach danach direkt mit deinem Ziel weiter.</li></ol><p class="done">Fertig, wenn alle Fragen zu deinem Bereich beantwortet sind.</p></div>
  <div id="devpick"></div>
  <p class="note" id="devmsg" aria-live="polite"></p>
  <div id="devdetail"></div>
  <!--C--><div class="ch"><b>Coachhinweis: Entwicklungsfelder</b><p>Lösungsorientiert nach de Shazer arbeiten: Skalierungsfrage, dann Ausnahmen suchen („Wann war es schon ein bisschen besser?“), dann den nächsten Punkt auf der Skala konkret beschreiben lassen. Die Wahl liegt bei der Person, auch wenn ein anderer Bereich aus Coachsicht wichtiger scheint. Selbst gewählte Ziele werden nach der Selbstbestimmungstheorie eher umgesetzt.</p></div><!--/C-->
 </div></section>
 
-<section class="band" id="ziel"><div class="wrap">
- <div class="step">Schritt 7</div>
+<section class="band" id="ziel" data-stage="5"><div class="wrap">
+ <div class="step">Stufe 5</div>
  <h2>Mein Ziel für die nächsten Wochen</h2>
  <p>Du arbeitest hier mit der WOOP-Methode: Wunsch, bestes Ergebnis, Hindernis, Plan. Studien mit Schülerinnen und Schülern zeigen, dass dieses Vorgehen mehr bewirkt als bloßes positives Denken. Nimm dir ein Ziel, das du selbst beeinflussen kannst und das in sechs bis acht Wochen erreichbar ist.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 15 Minuten</span><ol><li>Schreib deinen Wunsch in einem Satz auf.</li><li>Stell dir das beste Ergebnis vor und beschreibe es genau.</li><li>Finde dein wichtigstes inneres Hindernis. Was in dir hält dich auf?</li><li>Schreib mindestens einen Wenn-dann-Satz zu diesem Hindernis.</li><li>Füll die übrigen Felder aus und hake im Zielcheck ab, was stimmt.</li></ol><p class="done">Fertig, wenn alle fünf Punkte im Zielcheck stimmen und deine Zuversicht bei mindestens 7 liegt.</p></div>
  <label class="t">W · Mein Wunsch: Was möchte ich erreichen?<textarea data-k="g_w"></textarea></label>
  <label class="t">O · Bestes Ergebnis: Was wäre dann anders, und wie fühlt sich das an?<textarea data-k="g_o"></textarea></label>
  <label class="t">O · Hindernis: Was in mir hält mich am ehesten auf? Eine Gewohnheit, ein Gefühl, ein Gedanke?<textarea data-k="g_h"></textarea></label>
@@ -235,13 +277,15 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
  <div id="confhint"></div>
  <h3>Zielcheck</h3>
  <div id="gcheck"></div>
+ <div class="stepdone noprint" data-fin="5"></div>
  <!--C--><div class="ch"><b>Coachhinweis: WOOP und Wenn-dann-Pläne</b><p>Reihenfolge einhalten: erst das positive Bild ausmalen lassen, dann das innere Hindernis. Gerade dieser Kontrast macht die Wirkung aus (Oettingen). Das Hindernis soll in der Person liegen, nicht bei Lehrkräften oder Umständen. Wenn-dann-Sätze möglichst konkret: Ort, Zeit, Auslöser. Liegt die Zuversicht unter 7, das Ziel verkleinern. Liegt die Wichtigkeit unter 7, fragen, ob es wirklich das eigene Ziel ist.</p></div><!--/C-->
 </div></section>
 
-<section class="band" id="perspektive"><div class="wrap">
- <div class="step">Schritt 8 · optional</div>
+<section class="band" id="perspektive" data-stage="6"><div class="wrap">
+ <div class="step">Stufe 6 · optional</div>
  <h2>Zielperspektive nach der Schule</h2>
  <p>Dieser Teil hilft bei der Frage, wohin es nach dem Abitur gehen könnte. Er beruht auf dem Interessenmodell von John Holland, das auch viele Berufsberatungen nutzen. Bewerte, wie gern du die Tätigkeiten machen würdest, unabhängig davon, ob du sie schon kannst.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 20 Minuten</span><ol><li>Bewerte alle 18 Tätigkeiten danach, wie gern du sie machen würdest.</li><li>Lies deinen Interessencode und die passenden Felder.</li><li>Beantworte die vier Fragen zu deinem Bild in drei Jahren.</li><li>Plane einen konkreten nächsten Schritt mit Datum, zum Beispiel einen Infotag.</li></ol><p class="done">Fertig, wenn alle Tätigkeiten bewertet und die vier Fragen beantwortet sind.</p></div>
  <p class="legend">1 gar nicht gern · 5 sehr gern</p>
  <div id="riasec"></div>
  <div id="riasecres"></div>
@@ -250,14 +294,15 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
  <label class="t">Was ist dir dabei wichtig, etwa Menschen, Freiheit, Sicherheit, Sinn, Bewegung?<textarea data-k="f_werte"></textarea></label>
  <label class="t">Welche deiner Stärken nutzt du dort?<textarea data-k="f_staerken"></textarea></label>
  <label class="t">Was ist ein nächster Schritt zur Orientierung? (Praktikum, Hochschulinfotag, Termin bei der Berufsberatung, Gespräch mit jemandem aus dem Feld)<textarea data-k="f_next"></textarea></label>
+<div class="stepdone noprint" data-fin="6"></div>
  <p class="note">Weiter vertiefen kannst du das mit Check-U, dem kostenlosen Erkundungstool der Bundesagentur für Arbeit, und im Gespräch mit der Berufsberatung an deiner Schule.</p>
  <!--C--><div class="ch"><b>Coachhinweis: Perspektive</b><p>Der Interessencode zeigt Richtungen, keine Berufsempfehlung. Gut verbinden lässt sich das mit den Top-Stärken: „Wo könntest du deine Stärke und dein Interesse zusammen einsetzen?“ Für eine belastbare Studien- und Berufswahl auf Check-U und die Berufsberatung der Agentur für Arbeit verweisen.</p></div><!--/C-->
 </div></section>
 
-<section class="band" id="ergebnis"><div class="wrap">
- <div class="step">Schritt 9</div>
+<section class="band" id="ergebnis" data-stage="1"><div class="wrap">
+ <div class="step">Übersicht</div>
  <h2>Mein Kompass auf einen Blick</h2>
- <p>Diese Übersicht bringst du ins Coachinggespräch mit. Sichere sie, bevor du die Seite schließt.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">2 Minuten</span><ol><li>Lies deine Übersicht durch.</li><li>Wenn du eine Stufe beendet hast: Kopiere den Ergebniscode und schick ihn deinem Coach.</li><li>Sichere deinen Stand, bevor du die Seite schließt, falls du nicht auf diesem Gerät speicherst.</li></ol><p class="done">Fertig, wenn dein Coach deinen aktuellen Ergebniscode hat.</p></div>
  <div class="card sum" id="summary"></div>
  <div class="noprint">
  <!--S--><button id="codeBtn">Ergebniscode für den Coach kopieren</button><!--/S-->
@@ -272,16 +317,18 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
  </div>
 </div></section>
 
-<section class="band" id="rueckblick"><div class="wrap">
- <div class="step">Nach zwei bis vier Wochen</div>
+<section class="band" id="rueckblick" data-stage="7"><div class="wrap">
+ <div class="step">Stufe 7</div>
  <h2>Rückblick</h2>
  <p>Ziele werden selten im ersten Anlauf perfekt. Wichtig ist, was du daraus lernst und wie du den Plan anpasst.</p>
+<div class="task"><b>Dein Auftrag</b><span class="dur">etwa 15 Minuten, zwei bis vier Wochen nach deinem Ziel</span><ol><li>Lies dein Ziel und deinen Wenn-dann-Plan unter „Ergebnis“ noch einmal durch.</li><li>Beantworte die Fragen ehrlich. Auch Rückschläge sind wichtige Informationen.</li><li>Schreib einen neuen oder angepassten Wenn-dann-Satz.</li></ol><p class="done">Fertig, wenn alle Fragen beantwortet sind. Schick deinem Coach dann den Ergebniscode.</p></div>
  <label class="t">Was habe ich tatsächlich ausprobiert?<textarea data-k="v_tried"></textarea></label>
  <div class="t"><b>Wo stehe ich jetzt bei meinem Ziel?</b> (0 bis 10)<div class="scale" id="sc_rev"></div></div>
  <label class="t">Was hat geholfen? Welche Belege habe ich für Fortschritt?<textarea data-k="v_help"></textarea></label>
  <label class="t">Was hat nicht funktioniert, und woran lag es?<textarea data-k="v_not"></textarea></label>
  <label class="t">Was ändere ich am Plan? Neuer Wenn-dann-Satz:<textarea data-k="v_change"></textarea></label>
- <!--C--><div class="ch"><b>Coachhinweis: Folgetermin</b><p>Mit Fortschritten beginnen, auch kleinen. Die Skala von heute mit der aus Schritt 6 vergleichen. Nicht Erreichtes als Information behandeln: Was sagt uns das über den Plan? Dann den Wenn-dann-Plan anpassen und einen neuen Termin vereinbaren.</p></div><!--/C-->
+ <div class="stepdone noprint" data-fin="7"></div>
+ <!--C--><div class="ch"><b>Coachhinweis: Folgetermin</b><p>Mit Fortschritten beginnen, auch kleinen. Die Skala von heute mit der aus Stufe 5 vergleichen. Nicht Erreichtes als Information behandeln: Was sagt uns das über den Plan? Dann den Wenn-dann-Plan anpassen und einen neuen Termin vereinbaren.</p></div><!--/C-->
 </div></section>
 
 <!--C--><section class="band" id="coach"><div class="wrap">
@@ -293,6 +340,20 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;v
   <p><b>Termin 1, etwa 45 Minuten.</b> Einstieg und Vertraulichkeit (5 Min.). Profilgespräch mit Belegen aus dem Alltag (15 Min.). Stärkentraining für die kommende Woche planen (10 Min.). Entwicklungsfeld wählen und WOOP-Ziel formulieren (15 Min.). Bis zum nächsten Termin: Trainingsprotokoll führen und Fremdeinschätzung einholen.</p>
   <p><b>Termin 2 nach zwei bis vier Wochen, etwa 30 Minuten.</b> Trainingsprotokoll und Rückblick, Fremdblick vergleichen, Wenn-dann-Plan anpassen.</p>
   <p><b>Optional Termin 3.</b> Interessencheck und Zukunftsbild, Verbindung zu Praktika und Berufsberatung.</p>
+ </details>
+ <details open><summary>Arbeitsstufen und Freischaltung</summary>
+  <p>Die Schülerversion ist in sieben Stufen gegliedert. Zu Beginn ist nur Stufe 1 offen. So sieht die Person immer nur den nächsten Arbeitsschritt.</p>
+  <table class="stack"><thead><tr><th>Stufe</th><th>Inhalt</th><th>Freischalten</th></tr></thead><tbody>
+   <tr><td>1 Ankommen und Stärkencheck</td><td>Startfragen, 40 Aussagen</td><td>immer offen, gern als Hausaufgabe</td></tr>
+   <tr><td>2 Stärkenprofil</td><td>Profil, Kompetenzbereiche, VIA-Abgleich, Reflexion</td><td>nach Durchsicht des Ergebniscodes, im ersten Termin</td></tr>
+   <tr><td>3 Stärkentraining</td><td>sieben Tage eine Stärke neu einsetzen</td><td>am Ende des ersten Termins</td></tr>
+   <tr><td>4 Blick von außen</td><td>Fremdeinschätzung, Johari-Vergleich</td><td>parallel zum Training oder danach</td></tr>
+   <tr><td>5 Entwicklungsfeld und Ziel</td><td>Bereich wählen, WOOP, Wenn-dann-Plan</td><td>im zweiten Termin</td></tr>
+   <tr><td>6 Zielperspektive</td><td>Interessencheck, Zukunftsbild</td><td>optional, kann übersprungen werden</td></tr>
+   <tr><td>7 Rückblick</td><td>Bilanz und Anpassung</td><td>zwei bis vier Wochen nach dem Ziel</td></tr>
+  </tbody></table>
+  <p>Ablauf pro Stufe: Die Person schließt die Stufe ab und schickt den Ergebniscode. Du lädst ihn oben, siehst Antworten und Auswertung, besprichst die Stufe und schickst den Code für die nächste. Ein Code für eine höhere Stufe schaltet alle davor mit frei. Wer Stufe 6 überspringen soll, bekommt nach Stufe 5 direkt den Code für Stufe 7.</p>
+  <p>Jede Stufe hat einen Kasten „Dein Auftrag“ mit Zeitangabe, nummerierten Arbeitsschritten und einem klaren Kriterium, wann sie fertig ist. Am Ende jeder Stufe zeigt die App, was noch fehlt.</p>
  </details>
  <details><summary>Gesprächsführung nach dem GROW-Modell</summary>
   <p><b>Goal:</b> Was soll am Ende dieses Gesprächs klarer sein als jetzt?</p>
@@ -414,7 +475,17 @@ const R=[
 {c:'E',n:'Unternehmerisch',d:'Du übernimmst gern Führung und überzeugst andere.',f:'Wirtschaft, Management, Recht, Politik, Selbstständigkeit',q:['Ein Projekt leiten und Entscheidungen treffen','Andere von einer Idee überzeugen','Etwas organisieren und verkaufen']},
 {c:'C',n:'Ordnend-verwaltend',d:'Du schätzt klare Strukturen und genaues Arbeiten.',f:'Verwaltung, Finanzen, Steuern, Logistik, öffentlicher Dienst',q:['Abläufe genau planen und dokumentieren','Mit Zahlen und Tabellen arbeiten','Für Ordnung und Übersicht sorgen']}
 ];
-const KEY='mein-kompass-v1';
+const localStorage_tried=()=>{try{return localStorage.getItem('mein-kompass-seen')!==null}catch(e){return true}};
+const KEY='mein-kompass-v1',GKEY='mein-kompass-gate';
+const STAGES=['Ankommen und Stärkencheck','Stärkenprofil','Stärkentraining','Blick von außen','Entwicklungsfeld und Ziel','Zielperspektive nach der Schule','Rückblick'];
+const ALPH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const hsh=t=>{let x=2166136261>>>0;for(let i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x};
+const ucode=(id,n)=>{let x=hsh('kompass|'+id+'|'+n+'|v1'),o='';for(let k=0;k<5;k++){o+=ALPH[x%32];x=Math.floor(x/32)}return n+'-'+o};
+const normId=t=>String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const newId=()=>{const a=new Uint32Array(6);try{crypto.getRandomValues(a)}catch(e){for(let i=0;i<6;i++)a[i]=Math.random()*1e9}return Array.from(a,x=>ALPH[x%32]).join('')};
+let G={id:'',stage:1},gateStored=true;
+function gSave(){try{localStorage.setItem(GKEY,JSON.stringify(G))}catch(e){gateStored=false}}
+function gLoad(){try{const t=localStorage.getItem(GKEY);if(t){const o=JSON.parse(t);if(o&&o.id){G={id:normId(o.id),stage:Math.min(7,Math.max(1,Number(o.stage)||1))};return}}}catch(e){gateStored=false}G={id:newId(),stage:1};gSave()}
 let v={},loaded=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -569,16 +640,44 @@ function draw(){
   const a=ang(i),lx=cx+Math.cos(a)*(r+12),ly=cy+Math.sin(a)*(r+12),c=Math.cos(a),anc=Math.abs(c)<.2?'middle':c>0?'start':'end',dy=Math.sin(a)>.5?12:Math.sin(a)<-.5?-4:4;
   g+=`<text x="${lx}" y="${ly+dy}" text-anchor="${anc}" fill="#d8eee9" font-size="${w<420?11.5:13}" font-family="Inter,sans-serif">${A[i].s}</text>`}
  const poly=(arr,st)=>arr.some(x=>x!==null)?`<polygon points="${arr.map((x,i)=>pt(i,x??0).join(',')).join(' ')}" ${st}/>`:'';
- g+=poly(o,'fill="none" stroke="#ff6b4a" stroke-width="2" stroke-dasharray="5 4"');
- g+=poly(s,'fill="rgba(220,239,233,.28)" stroke="#dcefe9" stroke-width="2.5" stroke-linejoin="round"');
- const rk=ranked();
+ if(COACH||G.stage>=2){g+=poly(o,'fill="none" stroke="#ff6b4a" stroke-width="2" stroke-dasharray="5 4"');
+ g+=poly(s,'fill="rgba(220,239,233,.28)" stroke="#dcefe9" stroke-width="2.5" stroke-linejoin="round"')}
+ const rk=(COACH||G.stage>=2)?ranked():[];
  if(rk.length){const deg=rk[0].i*360/N;g+=`<g id="needle" style="transform-origin:${cx}px ${cy}px;transform:rotate(${deg}deg);transition:transform .8s ease"><polygon points="${cx},${cy-r*.86} ${cx-7},${cy} ${cx+7},${cy}" fill="#ff6b4a"/><polygon points="${cx},${cy+r*.3} ${cx-7},${cy} ${cx+7},${cy}" fill="rgba(255,255,255,.55)"/></g><circle cx="${cx}" cy="${cy}" r="6" fill="#0d4d4a" stroke="#fff" stroke-width="2"/>`}
- else g+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#cfe5e0" font-size="14" font-family="Inter,sans-serif">Das Profil erscheint hier</text>`;
+ else g+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#cfe5e0" font-size="14" font-family="Inter,sans-serif">${!COACH&&G.stage<2&&answered()?'Dein Kompass richtet sich in Stufe 2 aus':'Das Profil erscheint hier'}</text>`;
  W.innerHTML=g;
 }
 const ro=new ResizeObserver(draw);ro.observe(W);
 
-function refreshAll(){renderProfile();renderCoachAna();renderVia();renderTraining();renderJohari();renderDevPick();renderDevDetail();renderRiasec();renderConf();renderSummary();draw()}
+function answered(){let n=0;A.forEach((_,i)=>A[i].q.forEach((_,j)=>{if(v[`a${i}_${j}`])n++}));return n}
+function doneCheck(n){const miss=[],need=(k,t)=>{if(!T(v[k]))miss.push(t)};
+ if(n===1){const a=answered();if(a<40)miss.push(`${40-a} Aussagen im Stärkencheck`);need('s_gut','Frage „Was läuft gut?“');need('s_kraft','Frage „Was kostet Kraft?“');need('s_wunsch','Frage zu deiner Erwartung')}
+ if(n===2){need('r_beleg','Beispiel für eine Stärke');need('r_ueberr','Frage zur Überraschung');need('r_behalten','Frage „Was behalte ich?“')}
+ if(n===3){if(v.t_cat===undefined||v.t_cat==='')miss.push('Auswahl der Stärke');const d=daysDone();if(d<5)miss.push(`${5-d} weitere Trainingstage`);need('t_refl','Frage nach der Veränderung');need('t_next','Frage zum Weitermachen')}
+ if(n===4){const o=A.filter((_,i)=>!v['o'+i]).length;if(o)miss.push(`${o} Bereiche im Fremdblick`);need('o_mit','Feld „Was nimmst du mit?“')}
+ if(n===5){if(!devSel().length)miss.push('Auswahl eines Entwicklungsfelds');need('g_w','Wunsch');need('g_h','Hindernis');if(!T(v.g_if1)||!T(v.g_then1))miss.push('Wenn-dann-Satz');const c=checks.filter((_,i)=>!v['gc'+i]).length;if(c)miss.push(`${c} Punkte im Zielcheck`);if(!(Number(v.g_conf)>=7))miss.push('Zuversicht von mindestens 7')}
+ if(n===6){if(!riasec())miss.push('alle 18 Tätigkeiten');need('f_bild','Bild in drei Jahren');need('f_werte','Frage nach Werten');need('f_staerken','Frage nach Stärken');need('f_next','nächster Schritt')}
+ if(n===7){need('v_tried','Frage „Was ausprobiert?“');if(!v.v_scale)miss.push('Skala');need('v_help','Frage „Was hat geholfen?“');need('v_not','Frage „Was hat nicht funktioniert?“');need('v_change','neuer Wenn-dann-Satz')}
+ return miss}
+const unlockUI=()=>`<div class="codeIn"><label class="t" style="margin:0">Freischaltcode<input type="text" class="unlockIn" autocomplete="off" spellcheck="false" placeholder="z. B. 2-K7PQX"></label><button class="unlockBtn">Freischalten</button></div><p class="note unlockMsg" aria-live="polite"></p>`;
+function applyGate(){
+ if(COACH)return;
+ document.querySelectorAll('section[data-stage]').forEach(sec=>{const n=Number(sec.dataset.stage),w=sec.querySelector('.wrap');let lb=w.querySelector('.lockbox');
+  if(n>G.stage){sec.dataset.locked='';if(!lb){lb=document.createElement('div');lb.className='lockbox';w.insertBefore(lb,w.querySelector('h2').nextSibling)}lb.innerHTML=`<b>Stufe ${n}: ${STAGES[n-1]}</b><p>Diese Stufe ist noch gesperrt. Dein Coach schaltet sie frei, wenn ihr ${n-1===G.stage?'die aktuelle Stufe':'die Stufen davor'} besprochen habt. Du bekommst dann einen Freischaltcode.</p>${n===G.stage+1?unlockUI():''}`}
+  else{delete sec.dataset.locked;if(lb)lb.remove()}});
+ document.querySelectorAll('nav a[data-stage]').forEach(a=>{const l=Number(a.dataset.stage)>G.stage;a.classList.toggle('locked',l);if(l)a.setAttribute('aria-disabled','true');else a.removeAttribute('aria-disabled')});
+ $('myid').textContent=G.id;
+ $('planlist').innerHTML=STAGES.map((t,i)=>{const n=i+1,open=n<=G.stage,ok=open&&!doneCheck(n).length;return `<li><b>${n}</b><span>${t}${n===6?' <span class="note">(optional)</span>':''}</span><span class="st ${ok?'ok':open?'open':'lock'}">${ok?'erledigt':open?'offen':'gesperrt'}</span></li>`}).join('')+(gateStored?'':'<li><span></span><span class="note">Dieses Gerät speichert keine Daten. Sichere deinen Ergebniscode und übernimm ihn beim nächsten Mal unten unter „Stand übernehmen“.</span><span></span></li>');
+}
+function renderFin(){
+ document.querySelectorAll('[data-fin]').forEach(el=>{const n=Number(el.dataset.fin),m=doneCheck(n);
+  el.innerHTML=`<p><b>Stufe ${n}: ${m.length?'noch offen':'erledigt'}</b>${m.length?` <span class="note">Es fehlt noch: ${m.join(', ')}.</span>`:''}</p>`+(COACH?'':`<button class="finBtn" data-n="${n}">Stufe ${n} abschließen und Ergebniscode kopieren</button><p class="note finMsg" aria-live="polite"></p>`)})}
+function tryUnlock(inp,msg){const t=normId(inp.value);if(!t){msg.textContent='Bitte gib den Code ein, den du von deinem Coach bekommen hast.';return}
+ let hit=0;for(let n=2;n<=7;n++)if(normId(ucode(G.id,n))===t)hit=n;
+ if(!hit){msg.textContent='Dieser Code passt nicht zu deiner Kompass-ID '+G.id+'. Prüfe die Schreibweise oder frag deinen Coach.';return}
+ if(hit<=G.stage){msg.textContent=`Stufe ${hit} ist schon freigeschaltet.`;return}
+ G.stage=hit;gSave();v._stage=hit;persist();applyGate();renderFin();draw();location.hash=['','start','profil','training','fremdblick','entwicklung','perspektive','rueckblick'][hit]}
+function refreshAll(){applyGate();renderFin();renderProfile();renderCoachAna();renderVia();renderTraining();renderJohari();renderDevPick();renderDevDetail();renderRiasec();renderConf();renderSummary();draw()}
 
 document.addEventListener('change',e=>handle(e.target));
 document.addEventListener('input',e=>{if(e.target.matches('[data-k]:is(textarea,input[type=text],input[type=date])'))handle(e.target)});
@@ -591,6 +690,7 @@ function handle(el){
   v[k]=el.checked;$('devmsg').textContent='';$('viamsg').textContent='';
  }else v[k]=el.value;
  persist();
+ renderFin();if(!COACH)applyGate();
  if(k.startsWith('sel')){renderDevDetail();renderSummary();return}
  if(k.startsWith('via')){renderVia();renderSummary();return}
  if(k==='t_cat'||k.startsWith('t_d')){renderTraining();renderSummary();return}
@@ -603,11 +703,28 @@ const enc=o=>'KOMPASS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^KOMPASS1:/,'').replace(/\s+/g,'')))));
 async function copyOut(t,ok){try{await navigator.clipboard.writeText(t);$('outmsg').textContent=ok}catch(e){const f=$('fallback');f.hidden=false;f.value=t;f.style.minHeight='200px';f.focus();f.select();$('outmsg').textContent='Kopieren wurde blockiert. Markiere den Text unten und kopiere ihn von Hand.'}}
 $('copyBtn').onclick=()=>copyOut(fullText(),'Kopiert. Du kannst den Text jetzt in eine Notiz oder Nachricht einfügen.');
-if($('codeBtn'))$('codeBtn').onclick=()=>{const o={...v};delete o._save;copyOut(enc(o),'Ergebniscode kopiert. Schick ihn deinem Coach, zum Beispiel per Schulmail.')};
+const myCode=()=>{const o={...v,_id:G.id,_stage:G.stage};delete o._save;return enc(o)};
+if($('codeBtn'))$('codeBtn').onclick=()=>{copyOut(myCode(),'Ergebniscode kopiert. Schick ihn deinem Coach, zum Beispiel per Schulmail.')};
 if($('codeLoad')){
- $('codeLoad').onclick=()=>{try{const o=dec($('codeIn').value);if(!o||typeof o!=='object')throw 0;v={};for(const [k,x] of Object.entries(o))if(/^[a-z_0-9]+$/i.test(k)&&(typeof x==='string'||typeof x==='boolean'))v[k]=x;loaded=true;restore(document);refreshAll();$('codeMsg').textContent=`Geladen${T(v.s_name)?': '+T(v.s_name):''}. Die Daten werden nicht gespeichert.`;location.hash='profil'}catch(e){$('codeMsg').textContent='Der Code konnte nicht gelesen werden. Bitte vollständig kopieren lassen.'}};
+ $('codeLoad').onclick=()=>{try{const o=dec($('codeIn').value);if(!o||typeof o!=='object')throw 0;v={};for(const [k,x] of Object.entries(o))if(/^[a-z_0-9]+$/i.test(k)&&(typeof x==='string'||typeof x==='boolean'||typeof x==='number'))v[k]=x;loaded=true;restore(document);refreshAll();if(v._id){$('genId').value=v._id;renderGen()}$('codeMsg').textContent=`Geladen${T(v.s_name)?': '+T(v.s_name):''}. Die Daten werden nicht gespeichert.`;location.hash='profil'}catch(e){$('codeMsg').textContent='Der Code konnte nicht gelesen werden. Bitte vollständig kopieren lassen.'}};
  $('codeClear').onclick=()=>{$('codeIn').value='';v={};loaded=false;restore(document);refreshAll();$('codeMsg').textContent='Geleert.'};
 }
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.classList.contains('unlockBtn')){const box=b.closest('.lockbox,#fahrplan');tryUnlock(box.querySelector('.unlockIn'),box.querySelector('.unlockMsg'))}
+ if(b.classList.contains('finBtn')){const n=Number(b.dataset.n),m=doneCheck(n),msg=b.parentElement.querySelector('.finMsg'),t=myCode();
+  const say=m.length?'Kopiert. Es fehlt zwar noch etwas, aber dein Coach kann sich den Stand ansehen. Schick ihm den Code.':'Geschafft! Der Ergebniscode ist kopiert. Schick ihn jetzt deinem Coach, zum Beispiel per Schulmail. Er schickt dir dann den Code für die nächste Stufe.';
+  navigator.clipboard.writeText(t).then(()=>{msg.textContent=say}).catch(()=>{msg.textContent='Kopieren wurde blockiert. Nutze unter „Ergebnis“ das Textfeld.';const f=$('fallback');f.hidden=false;f.value=t;f.style.minHeight='160px'})}
+ if(b.classList.contains('genCopy')){const t=b.dataset.t;navigator.clipboard.writeText(t).then(()=>{$('genMsg').textContent='Nachricht kopiert.'}).catch(()=>{$('genMsg').textContent=t})}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('unlockIn')){const box=e.target.closest('.lockbox,#fahrplan');tryUnlock(e.target,box.querySelector('.unlockMsg'))}});
+function renderGen(){if(!COACH)return;const id=normId($('genId').value);
+ if(id.length<6){$('genList').innerHTML='';$('genState').textContent='Die Kompass-ID hat sechs Zeichen.';return}
+ $('genState').textContent=v._id&&normId(v._id)===id&&v._stage?`Geladener Stand: Stufe ${v._stage} ist freigeschaltet.`:'';
+ const nm=T(v.s_name)&&normId(v._id)===id?' '+T(v.s_name):'';
+ $('genList').innerHTML=`<table class="stack"><thead><tr><th>Stufe</th><th>Code</th><th>Nachricht</th></tr></thead><tbody>${STAGES.slice(1).map((t,i)=>{const n=i+2,c=ucode(id,n),msg=`Hallo${nm}, Stufe ${n} „${t}“ ist jetzt für dich frei. Öffne deinen Kompass und gib unter „Dein Fahrplan“ diesen Code ein: ${c}`;return `<tr><td>${n}: ${t}</td><td><code class="id">${c}</code></td><td><button class="genCopy ghost" data-t="${esc(msg)}">Nachricht kopieren</button></td></tr>`}).join('')}</tbody></table>`}
+if($('genId'))$('genId').addEventListener('input',renderGen);
+if($('selfLoad'))$('selfLoad').onclick=()=>{try{const o=dec($('selfCode').value);if(!o||typeof o!=='object')throw 0;const keep=v._save;v={};for(const [k,x] of Object.entries(o))if(/^[a-z_0-9]+$/i.test(k)&&(typeof x==='string'||typeof x==='boolean'||typeof x==='number'))v[k]=x;v._save=keep;
+ if(o._id){G.id=normId(o._id);G.stage=Math.max(1,Math.min(7,Number(o._stage)||1));gSave()}persist();restore(document);refreshAll();$('selfMsg').textContent='Dein Stand wurde übernommen.'}catch(e){$('selfMsg').textContent='Der Code konnte nicht gelesen werden. Bitte vollständig einfügen.'}};
 let dl=null;
 const fname=ext=>'Mein-Kompass-'+(T(v.s_name)?T(v.s_name).replace(/[^\p{L}\p{N}]+/gu,'-')+'-':'')+new Date().toLocaleDateString('de-DE').replace(/\./g,'-')+'.'+ext;
 async function save(name,data){if(!dl)return;try{await dl.save({filename:name,data});$('outmsg').textContent='Datei gesichert.'}catch(e){$('outmsg').textContent='Die Datei wurde nicht gespeichert. Nutze sonst „Text kopieren“.'}}
@@ -623,8 +740,8 @@ $('dlgNo').onclick=()=>{$('dlg').hidden=true};
 $('dlgYes').onclick=()=>{v={};loaded=false;try{localStorage.removeItem(KEY)}catch(e){}$('saveToggle').checked=false;restore(document);refreshAll();$('dlg').hidden=true;$('fallback').hidden=true;$('outmsg').textContent='Alle Antworten wurden gelöscht.';location.hash='start'};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').hidden=true});
 
-if(!COACH){try{const st=localStorage.getItem(KEY);if(st){v=JSON.parse(st)||{};v._save=true}}catch(e){v={}}}
-$('saveToggle').checked=!!v._save;
+if(!COACH){gLoad();let had=false;try{const st=localStorage.getItem(KEY);if(st){v=JSON.parse(st)||{};v._save=true;had=true}}catch(e){v={}}if(!had&&!localStorage_tried())v._save=true}
+$('saveToggle').checked=!!v._save;if(!COACH){try{localStorage.setItem('mein-kompass-seen','1')}catch(e){}persist()}
 if(COACH)$('saveToggle').closest('label').hidden=true;
 restore(document);refreshAll();
 }

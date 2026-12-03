@@ -2,7 +2,7 @@
 
 Coachversion des digitalen Schülercoachings „Mein Kompass“ für die Oberstufe. Die Schülerversion liegt im Repository `mein-kompass`.
 
-Enthalten sind alle Module der Schülerversion (Stärkencheck, Profil mit BESSI-Kompetenzbereichen und VIA-Abgleich, Stärkentraining, Fremdblick, Entwicklungsfelder, WOOP-Ziel, Interessencheck, Rückblick) und zusätzlich Coachhinweise in jedem Schritt, eine erweiterte Auswertung mit Antwortmustern und Einzelantworten, das Laden eines Ergebniscodes aus der Schülerversion, ein Gesprächsleitfaden nach GROW, die Auswertungslogik, die theoretische Verankerung der Bereiche und die Quellen.
+Enthalten sind alle Module der Schülerversion (Stärkencheck, Profil mit BESSI-Kompetenzbereichen und VIA-Abgleich, Stärkentraining, Fremdblick, Entwicklungsfelder, WOOP-Ziel, Interessencheck, Rückblick) und zusätzlich Coachhinweise in jedem Schritt, einen Generator für Freischaltcodes der sieben Arbeitsstufen, eine erweiterte Auswertung mit Antwortmustern und Einzelantworten, das Laden eines Ergebniscodes aus der Schülerversion, ein Gesprächsleitfaden nach GROW, die Auswertungslogik, die theoretische Verankerung der Bereiche und die Quellen.
 
 ## Quelle
 
