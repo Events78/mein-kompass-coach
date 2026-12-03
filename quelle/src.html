@@ -91,11 +91,25 @@ section[data-locked] .wrap>*:not(.lockbox):not(.step):not(h2){display:none!impor
 .st.ok{background:var(--deep);color:#fff}.st.open{background:var(--sky)}.st.lock{border:1px dashed var(--mut);color:var(--mut)}
 .codeIn{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}.codeIn input{max-width:220px;text-transform:uppercase;letter-spacing:.08em}
 .stepdone{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
-code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(--sky);padding:2px 8px;border-radius:6px}
+code.id{white-space:nowrap;font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(--sky);padding:2px 8px;border-radius:6px}
 #login{display:none}body.out #login{display:block}body.out>header,body.out>nav,body.out>main{display:none}
 .btnlink{display:inline-flex;align-items:center;font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;margin:6px 8px 6px 0}
 .codeTa{font:13px/1.4 ui-monospace,monospace;word-break:break-all}
 .send{margin-top:10px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.kcard{display:grid;grid-template-columns:32mm minmax(0,1fr);gap:4mm;padding:6mm;border:1px dashed #9aa;break-inside:avoid;color:#12302e;background:#fff;font:10.5pt/1.35 system-ui,sans-serif}.kq svg{width:32mm;height:32mm;display:block}.kn{font:700 15pt Georgia,serif;margin:0}.kk{margin:0;color:#555}.kc{font:700 12pt ui-monospace,monospace;letter-spacing:.04em;margin:2mm 0}.kcard ol{margin:0;padding-left:5mm;font-size:9pt}
+@media(max-width:600px){.cards{grid-template-columns:minmax(0,1fr)}.kcard{grid-template-columns:110px minmax(0,1fr)}.kq svg{width:110px;height:110px}}
+.btnlink.primary{background:var(--deep);border-color:var(--deep);color:#fff}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0}
+.qtext{font:600 clamp(19px,3vw,23px)/1.35 Inter,sans-serif;min-height:3.2em;margin:.4em 0 .8em}
+.qopts{display:grid;gap:8px}
+.qopt{display:flex;gap:14px;align-items:center;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);min-height:52px;margin:0;font-weight:500}
+.qopt b{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--sky);flex:none}
+.qopt.on{background:var(--deep);border-color:var(--deep);color:#fff}.qopt.on b{background:#fff;color:var(--deep)}
+.qnav{display:flex;justify-content:space-between;margin-top:12px}
+.qbar{height:8px;border-radius:99px;background:var(--sky);overflow:hidden}.qbar i{display:block;height:100%;background:var(--acc)}
+.donebar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--sky);border-radius:12px;padding:6px 14px}
+section[data-collapsed] .wrap>*:not(.donebar):not(.step):not(h2){display:none!important}
+@media print{body.pc header,body.pc nav,body.pc #login,body.pc main>section:not(#schueler),body.pc #schueler .wrap>*:not(#cardsBox),body.pc .cardbar{display:none!important}body.pc .band{padding:0}body.pc .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:20}
 .dlg[hidden]{display:none}
 .dlg div{background:var(--card);border-radius:16px;padding:22px;max-width:420px}
@@ -114,6 +128,7 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
  <div class="step">Mein Kompass</div>
  <h2>Deine Kompass-Seite</h2>
  <form id="loginForm" class="card" autocomplete="on">
+  <p class="hint" id="lgPending" hidden></p>
   <p id="loginIntro">Melde dich mit dem Zugangscode von deinem Coach und deinem Passwort an.</p>
   <label class="t">Zugangscode<input type="text" id="lgCode" autocomplete="username" spellcheck="false" placeholder="MK-XXXXXX-XXXX" style="text-transform:uppercase;letter-spacing:.05em"></label>
   <label class="t">Passwort<input type="password" id="lgPw" autocomplete="current-password"></label>
@@ -149,9 +164,22 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
  <label class="t">Deine E-Mail-Adresse für die Ergebniscodes<input type="text" id="coachMail" inputmode="email" autocomplete="off" spellcheck="false"></label>
  <div class="two"><label class="t">Vorname<input type="text" id="stName" autocomplete="off"></label><label class="t">Kurs oder Notiz (freiwillig)<input type="text" id="stNote" autocomplete="off"></label></div>
  <button id="stAdd">Zugang erstellen</button>
+ <details id="batchBox"><summary>Ganzen Kurs auf einmal anlegen</summary>
+  <p class="note">Ein Name pro Zeile. Du kannst die Liste direkt aus einer Tabelle oder dem Kursbuch kopieren.</p>
+  <label class="t">Kurs<input type="text" id="bCourse" autocomplete="off" placeholder="z. B. 11c"></label>
+  <label class="t">Namen<textarea id="bNames" rows="8" placeholder="Lena&#10;Tom&#10;Aylin"></textarea></label>
+  <button id="bAdd">Alle Zugänge erstellen</button><p class="note" id="bMsg" aria-live="polite"></p>
+ </details>
  <div id="stList"></div>
  <label class="t" id="stOutWrap" hidden>Nachricht zum Weiterschicken<textarea id="stOut" readonly rows="8"></textarea></label>
  <p class="note" id="stMsg" aria-live="polite"></p>
+ <h3>Zugangskärtchen</h3>
+ <p class="note">Jedes Kärtchen hat einen QR-Code. Die Person scannt ihn mit dem Handy, ihre Seite öffnet sich mit eingetragenem Zugangscode, und sie legt nur noch ihr Passwort fest.</p>
+ <div class="codeIn"><label class="t" style="margin:0">Kärtchen für<select id="cardSel"></select></label><button id="cardsMake" class="ghost">Kärtchen anzeigen</button></div>
+ <div id="cardsBox" hidden>
+  <div class="cardbar"><button id="cardsDl">Kärtchen als Druckdatei sichern</button><button id="cardsPrint" class="ghost" hidden>Kärtchen drucken</button><p class="note" id="cardsMsg" aria-live="polite"></p></div>
+  <div class="cards" id="cardsPrev"></div>
+ </div>
  <details><summary>Liste sichern oder wiederherstellen</summary><p class="note">Die Sicherung enthält Namen, Zugangscodes und Stufen, keine Antworten. Bewahre sie geschützt auf.</p><button id="stBackup" class="ghost">Sicherung erstellen</button><textarea id="stImp" placeholder="KOMPASSLISTE.…"></textarea><button id="stRestore" class="ghost">Wiederherstellen</button><p class="note" id="stBkMsg" aria-live="polite"></p></details>
 </div></section>
 <section class="band" id="laden"><div class="wrap">
@@ -161,6 +189,7 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
  <label class="t">Ergebniscode<textarea id="codeIn" placeholder="KOMPASS2.…"></textarea></label>
  <button id="codeLoad">Laden</button><button id="codeClear" class="ghost">Leeren</button>
  <p class="note" id="codeMsg" aria-live="polite"></p>
+ <div id="codeNext"></div>
  <h3>Freischaltcodes erstellen</h3>
  <p>Die Schülerversion zeigt zunächst nur Stufe 1. Jede weitere Stufe öffnet sich mit einem Code, der an die Kompass-ID des Schülers gebunden ist. Ein Code schaltet seine Stufe und alle davor frei. Am einfachsten geht das oben in der Schülerliste mit „Stufe freischalten“. Hier siehst du alle Codes einer Person auf einmal. Nach dem Laden eines Ergebniscodes wird der Zugang automatisch eingetragen.</p>
  <label class="t">Zugangscode oder Kompass-ID<input type="text" id="genId" autocomplete="off" spellcheck="false" style="max-width:220px;text-transform:uppercase;letter-spacing:.08em"></label>
@@ -175,6 +204,7 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
  <h2>Bevor es losgeht</h2>
  <!--S--><div class="card" id="fahrplan"><b>Dein Fahrplan</b>
   <p class="note">Das Coaching hat sieben Arbeitsstufen. Dein Coach schaltet die nächste Stufe frei, sobald ihr die vorige besprochen habt. So machst du immer nur einen Schritt auf einmal.</p>
+  <div id="resume"></div>
   <ul class="plan" id="planlist"></ul>
   <p>Dein Zugangscode: <code class="id" id="myid"></code></p>
   <p class="note">Mit diesem Code und deinem Passwort öffnest du deine Seite. Er steckt auch in jedem Ergebniscode.</p>
@@ -206,7 +236,9 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
  <progress id="prog" max="40" value="0"></progress>
  <p class="note" id="count">0 von 40 beantwortet</p>
  <!--C--><div class="ch"><b>Coachhinweis: Ausfüllen</b><p>Am besten vorab zu Hause oder in Ruhe allein ausfüllen lassen, nicht unter Beobachtung. Hinweis geben: tatsächliches Verhalten bewerten, nicht das Wunschbild. „?“ ist ausdrücklich erlaubt und besser als Raten.</p></div><!--/C-->
+ <div id="cardview"></div>
  <div id="items"></div>
+ <p class="noprint"><button type="button" id="viewToggle" class="ghost">Alle Aussagen als Liste zeigen</button></p>
 <div class="stepdone noprint" data-fin="1"></div>
 </div></section>
 
@@ -454,6 +486,7 @@ code.id{font:600 18px ui-monospace,monospace;letter-spacing:.1em;background:var(
  <button id="dlgYes">Ja, löschen</button><button id="dlgNo" class="ghost">Abbrechen</button>
 </div></div>
 
+<!--C--><script>__QRLIB__</script><!--/C-->
 <script>
 {
 const COACH=document.documentElement.dataset.mode==='coach';
@@ -725,12 +758,39 @@ function applyGate(){
 const sendBox=n=>`<div class="send" data-n="${n}"><button class="mkCode">${n?`Stufe ${n} abschließen: Ergebniscode erstellen`:'Ergebniscode erstellen'}</button><div class="codeOut" hidden><label class="t">Dein Ergebniscode<textarea readonly class="codeTa" rows="5"></textarea></label><button class="cpCode">Kopieren</button><a class="mailCode btnlink" href="#">Per E-Mail senden</a><button class="shareCode ghost" hidden>Teilen</button><p class="note sendMsg" aria-live="polite"></p></div></div>`;
 function initFin(){document.querySelectorAll('[data-fin]').forEach(el=>{el.innerHTML='<p class="finStat"></p>'+(COACH?'':sendBox(Number(el.dataset.fin)))});if($('sendMain'))$('sendMain').innerHTML=sendBox(0)}
 function renderFin(){document.querySelectorAll('[data-fin]').forEach(el=>{const n=Number(el.dataset.fin),m=doneCheck(n);el.querySelector('.finStat').innerHTML=`<b>Stufe ${n}: ${m.length?'noch offen':'erledigt'}</b> <span class="note">${m.length?`Es fehlt noch: ${m.join(', ')}.`:(COACH?'':'Erstelle jetzt deinen Ergebniscode und schick ihn deinem Coach.')}</span>`})}
-function tryUnlock(inp,msg){const t=normId(inp.value);if(!t){msg.textContent='Bitte gib den Code ein, den du von deinem Coach bekommen hast.';return}
- let hit=0;for(let n=2;n<=7;n++)if(normId(ucode(G.id,n))===t)hit=n;
- if(!hit){msg.textContent='Dieser Code passt nicht zu deiner Kompass-ID '+G.id+'. Prüfe die Schreibweise oder frag deinen Coach.';return}
- if(hit<=G.stage){msg.textContent=`Stufe ${hit} ist schon freigeschaltet.`;return}
- G.stage=hit;v._stage=hit;persist();applyGate();renderFin();draw();location.hash=['','start','profil','training','fremdblick','entwicklung','perspektive','rueckblick'][hit]}
-function refreshAll(){applyGate();renderFin();renderProfile();renderCoachAna();renderVia();renderTraining();renderJohari();renderDevPick();renderDevDetail();renderRiasec();renderConf();renderSummary();draw()}
+const CARDCSS='.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.kcard{display:grid;grid-template-columns:32mm minmax(0,1fr);gap:4mm;padding:6mm;border:1px dashed #9aa;break-inside:avoid;color:#12302e;background:#fff;font:10.5pt/1.35 system-ui,sans-serif}.kq svg{width:32mm;height:32mm;display:block}.kn{font:700 15pt Georgia,serif;margin:0}.kk{margin:0;color:#555}.kc{font:700 12pt ui-monospace,monospace;letter-spacing:.04em;margin:2mm 0}.kcard ol{margin:0;padding-left:5mm;font-size:9pt}';
+const SEC=['','start','profil','training','fremdblick','entwicklung','perspektive','rueckblick'];
+let notice='',pendingUnlock=null;
+function unlockWith(t){t=normId(t);if(!t)return {msg:'Bitte gib den Code ein, den du von deinem Coach bekommen hast.'};let hit=0;for(let n=2;n<=7;n++)if(normId(ucode(G.id,n))===t)hit=n;
+ if(!hit)return {msg:'Dieser Code passt nicht zu deinem Zugang '+accCode(G.id)+'. Prüfe die Schreibweise oder frag deinen Coach.'};
+ if(hit<=G.stage)return {msg:`Stufe ${hit} ist schon freigeschaltet.`};
+ G.stage=hit;v._stage=hit;persist();applyGate();collapseDone();renderFin();notice=`Stufe ${hit} „${STAGES[hit-1]}“ ist jetzt frei.`;renderResume();draw();return {msg:notice,hit}}
+function tryUnlock(inp,msg){const r=unlockWith(inp.value);if(msg)msg.textContent=r.msg;if(r.hit)setTimeout(()=>{location.hash=SEC[r.hit]},50)}
+function nextTarget(){for(let n=1;n<=G.stage;n++){if(n===6&&G.stage>6)continue;const m=doneCheck(n);if(!m.length)continue;
+  if(n===1)return [T(v.s_gut)&&T(v.s_kraft)&&T(v.s_wunsch)?'staerken':'start',1];
+  if(n===5)return [devSel().length&&T(v.g_w)?'ziel':'entwicklung',5];
+  return [SEC[n],n]}return null}
+function renderResume(){if(COACH||!$('resume'))return;const t=nextTarget();
+ $('resume').innerHTML=(notice?`<p class="hint">${esc(notice)}</p>`:'')+(t?`<a class="btnlink primary" href="#${t[0]}">Weiter mit Stufe ${t[1]}: ${STAGES[t[1]-1]}</a>`:G.stage<7?'<p class="hint">Alles Freigeschaltete ist erledigt. Schick deinem Coach deinen Ergebniscode und warte auf die nächste Stufe.</p>':'<p class="hint">Du hast alle Stufen abgeschlossen. Stark!</p>')}
+function collapseDone(){if(COACH)return;document.querySelectorAll('section[data-stage]').forEach(sec=>{if(sec.id==='start'||sec.id==='ergebnis')return;const n=Number(sec.dataset.stage),w=sec.querySelector('.wrap');let bar=w.querySelector('.donebar');
+ const done=n<G.stage&&!doneCheck(n).length&&!sec.dataset.open;
+ if(done){sec.dataset.collapsed='';if(!bar){bar=document.createElement('div');bar.className='donebar';w.insertBefore(bar,w.querySelector('h2').nextSibling)}bar.innerHTML='<span>Diese Stufe ist erledigt.</span><button type="button" class="ghost openSec">Wieder öffnen</button>'}
+ else{delete sec.dataset.collapsed;if(bar)bar.remove()}})}
+function hashAction(){const m=location.hash.match(/^#frei-(\d-[A-Za-z0-9]{5})$/);if(!m)return;
+ try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+ if(sessKey){const r=unlockWith(m[1]);notice=r.msg;renderResume();location.hash=r.hit?SEC[r.hit]:'start'}
+ else{pendingUnlock=m[1];const n=m[1][0];$('lgPending').hidden=false;$('lgPending').textContent=`Melde dich an. Danach wird Stufe ${n} automatisch freigeschaltet.`}}
+const ITEMS=A.flatMap((a,i)=>a.q.map((q,j)=>({k:`a${i}_${j}`,area:a.n,q})));
+const LBL=[['1','trifft gar nicht zu'],['2','selten'],['3','teilweise'],['4','meistens'],['5','fast immer'],['?','kann ich nicht beurteilen']];
+let cardIdx=0,cardTimer=null;
+const firstOpen=()=>{const i=ITEMS.findIndex(x=>!v[x.k]);return i<0?ITEMS.length:i};
+function applyView(){const list=COACH||!!v.ui_list;$('items').hidden=!list;$('cardview').hidden=list;$('viewToggle').textContent=list?'Eine Aussage nach der anderen zeigen':'Alle Aussagen als Liste zeigen';$('viewToggle').parentElement.hidden=COACH;if(!list)renderCard()}
+function renderCard(){if(COACH||v.ui_list)return;const n=ITEMS.filter(x=>v[x.k]).length;
+ if(cardIdx>=ITEMS.length){$('cardview').innerHTML=`<div class="qcard"><div class="qbar"><i style="width:${n/40*100}%"></i></div><p class="qtext">${n===40?'Geschafft. Du hast alle 40 Aussagen beantwortet.':`Du hast ${n} von 40 Aussagen beantwortet.`}</p>${n<40?'<button type="button" class="qjump">Zur ersten offenen Aussage</button>':'<p>Erstelle jetzt unten deinen Ergebniscode für den Coach.</p>'}<div class="qnav"><button type="button" class="ghost qprev">Zurück</button><button type="button" class="ghost qrestart">Von vorn durchsehen</button></div></div>`;return}
+ const it=ITEMS[cardIdx],val=v[it.k];
+ $('cardview').innerHTML=`<div class="qcard"><div class="qbar"><i style="width:${n/40*100}%"></i></div><p class="note" style="margin-top:10px">Aussage ${cardIdx+1} von 40 · ${it.area}</p><p class="qtext">${it.q}</p><div class="qopts">${LBL.map(([x,l])=>`<button type="button" class="qopt${val===x?' on':''}" data-val="${x}"><b>${x}</b><span>${l}</span></button>`).join('')}</div><div class="qnav"><button type="button" class="ghost qprev" ${cardIdx?'':'disabled'}>Zurück</button><button type="button" class="ghost qnext">${val?'Weiter':'Überspringen'}</button></div></div>`}
+function cardAnswer(x){const it=ITEMS[cardIdx];if(!it)return;const r=document.querySelector(`#items input[name="${it.k}"][value="${x}"]`);if(!r)return;r.checked=true;handle(r);renderCard();clearTimeout(cardTimer);cardTimer=setTimeout(()=>{cardIdx=Math.min(ITEMS.length,cardIdx+1);if(cardIdx<ITEMS.length&&v[ITEMS[cardIdx].k]){const f=firstOpen();if(f>cardIdx)cardIdx=f}renderCard();if(cardIdx>=ITEMS.length)$('cardview').scrollIntoView({block:'start'})},230)}
+function refreshAll(){applyGate();renderFin();renderProfile();renderCoachAna();renderVia();renderTraining();renderJohari();renderDevPick();renderDevDetail();renderRiasec();renderConf();renderSummary();draw();if(!COACH){applyView();renderResume()}}
 
 document.addEventListener('change',e=>handle(e.target));
 document.addEventListener('input',e=>{if(e.target.matches('[data-k]:is(textarea,input[type=text],input[type=date])'))handle(e.target)});
@@ -742,7 +802,7 @@ function handle(el){
   v[k]=el.checked;$('devmsg').textContent='';$('viamsg').textContent='';
  }else v[k]=el.value;
  persist();
- renderFin();if(!COACH)applyGate();
+ renderFin();if(!COACH){applyGate();if(notice&&el.type!=='radio'){notice=''}renderResume()}
  if(k.startsWith('sel')){renderDevDetail();renderSummary();return}
  if(k.startsWith('via')){renderVia();renderSummary();return}
  if(k==='t_cat'||k.startsWith('t_d')){renderTraining();renderSummary();return}
@@ -754,7 +814,7 @@ function handle(el){
 async function copyOut(t,ok){try{await navigator.clipboard.writeText(t);$('outmsg').textContent=ok}catch(e){const f=$('fallback');f.hidden=false;f.value=t;f.style.minHeight='200px';f.focus();f.select();$('outmsg').textContent='Kopieren wurde blockiert. Markiere den Text unten und kopiere ihn von Hand.'}}
 $('copyBtn').onclick=()=>copyOut(fullText(),'Kopiert. Du kannst den Text jetzt in eine Notiz oder Nachricht einfügen.');
 if($('codeLoad')){
- $('codeLoad').onclick=async()=>{$('codeMsg').textContent='Wird gelesen …';try{const {id,data}=await readCode($('codeIn').value);v=clean(data);if(id)v._id=id;loaded=true;restore(document);refreshAll();if(v._id){$('genId').value=accCode(v._id);renderGen();stTouch(v._id,v)}$('codeMsg').textContent=`Geladen${T(v.s_name)?': '+T(v.s_name):''}, freigeschaltet bis Stufe ${v._stage||1}. Die Daten werden nicht gespeichert.`;location.hash='profil'}catch(e){$('codeMsg').textContent='Der Code konnte nicht gelesen werden. Er ist unvollständig oder stammt nicht aus deiner Schülerversion.'}};
+ $('codeLoad').onclick=async()=>{$('codeMsg').textContent='Wird gelesen …';try{const {id,data}=await readCode($('codeIn').value);v=clean(data);if(id)v._id=id;loaded=true;restore(document);refreshAll();if(v._id){$('genId').value=accCode(v._id);renderGen();stTouch(v._id,v);const ix=SL.findIndex(x=>x.id===v._id),en=SL[ix];if(en&&(en.stage||1)<7){const done=!doneCheck(en.stage||1).length;$('codeNext').innerHTML=`<p class="hint">${done?`Stufe ${en.stage||1} ist erledigt.`:`In Stufe ${en.stage||1} fehlt noch etwas.`} Wenn ihr sie besprochen habt:</p><button class="stAct" data-a="next" data-i="${ix}">Stufe ${(en.stage||1)+1} für ${esc(en.name)} freischalten</button>`}else $('codeNext').innerHTML=''}$('codeMsg').textContent=`Geladen${T(v.s_name)?': '+T(v.s_name):''}, freigeschaltet bis Stufe ${v._stage||1}. Die Daten werden nicht gespeichert.`;location.hash='profil'}catch(e){$('codeMsg').textContent='Der Code konnte nicht gelesen werden. Er ist unvollständig oder stammt nicht aus deiner Schülerversion.'}};
  $('codeClear').onclick=()=>{$('codeIn').value='';v={};loaded=false;restore(document);refreshAll();$('codeMsg').textContent='Geleert.'};
 }
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -769,14 +829,22 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.classList.contains('cpCode')){const box=b.closest('.send'),ta=box.querySelector('.codeTa'),msg=box.querySelector('.sendMsg');ta.focus();ta.select();
   navigator.clipboard.writeText(ta.value).then(()=>{msg.textContent='Kopiert. Füge den Code jetzt in eine E-Mail an deinen Coach ein.'}).catch(()=>{let ok=false;try{ok=document.execCommand('copy')}catch(e){}msg.textContent=ok?'Kopiert. Füge den Code jetzt in eine E-Mail an deinen Coach ein.':'Der Code ist markiert. Halte den Finger darauf und wähle „Kopieren“.'})}
  if(b.classList.contains('stAct'))stAction(b);
+ if(b.classList.contains('qopt'))cardAnswer(b.dataset.val);
+ if(b.classList.contains('qprev')){clearTimeout(cardTimer);cardIdx=Math.max(0,Math.min(cardIdx,ITEMS.length)-1);renderCard()}
+ if(b.classList.contains('qnext')){clearTimeout(cardTimer);cardIdx=Math.min(ITEMS.length,cardIdx+1);renderCard()}
+ if(b.classList.contains('qjump')){cardIdx=firstOpen();renderCard()}
+ if(b.classList.contains('qrestart')){cardIdx=0;renderCard()}
+ if(b.classList.contains('openSec')){const sec=b.closest('section');sec.dataset.open='1';collapseDone()}
+ if(b.id==='viewToggle'){v.ui_list=!v.ui_list;persist();if(!v.ui_list)cardIdx=Math.min(firstOpen(),ITEMS.length);applyView()}
  if(b.classList.contains('genCopy')){const t=b.dataset.t;navigator.clipboard.writeText(t).then(()=>{$('genMsg').textContent='Nachricht kopiert.'}).catch(()=>{$('genMsg').textContent=t})}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('unlockIn')){const box=e.target.closest('.lockbox,#fahrplan');tryUnlock(e.target,box.querySelector('.unlockMsg'))}});
+document.addEventListener('keydown',e=>{if(!COACH&&!v.ui_list&&!$('cardview').hidden&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&/^[1-5?]$/.test(e.key)){const r=$('cardview').getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){cardAnswer(e.key);e.preventDefault();return}}
+ if(e.key==='Enter'&&e.target.classList?.contains('unlockIn')){const box=e.target.closest('.lockbox,#fahrplan');tryUnlock(e.target,box.querySelector('.unlockMsg'))}});
 function renderGen(){if(!COACH)return;const raw=$('genId').value,id=parseAcc(raw)||(normId(raw).length===6?normId(raw):'');
  if(id.length<6){$('genList').innerHTML='';$('genState').textContent=raw?'Kein gültiger Zugangscode.':'';return}
  $('genState').textContent=v._id&&normId(v._id)===id&&v._stage?`Geladener Stand: Stufe ${v._stage} ist freigeschaltet.`:'';
  const nm=T(v.s_name)&&normId(v._id)===id?' '+T(v.s_name):'';
- $('genList').innerHTML=`<table class="stack"><thead><tr><th>Stufe</th><th>Code</th><th>Nachricht</th></tr></thead><tbody>${STAGES.slice(1).map((t,i)=>{const n=i+2,c=ucode(id,n),msg=`Hallo${nm}, Stufe ${n} „${t}“ ist jetzt für dich frei. Melde dich in deinem Kompass an und gib unter „Dein Fahrplan“ diesen Freischaltcode ein: ${c}`;return `<tr><td>${n}: ${t}</td><td><code class="id">${c}</code></td><td><button class="genCopy ghost" data-t="${esc(msg)}">Nachricht kopieren</button></td></tr>`}).join('')}</tbody></table>`}
+ $('genList').innerHTML=`<table class="stack"><thead><tr><th>Stufe</th><th>Code</th><th>Nachricht</th></tr></thead><tbody>${STAGES.slice(1).map((t,i)=>{const n=i+2,c=ucode(id,n),msg=`Hallo${nm}, Stufe ${n} „${t}“ ist jetzt für dich frei. Tippe auf diesen Link und melde dich an: ${STUDENT_URL}#frei-${c} Oder gib unter „Dein Fahrplan“ diesen Freischaltcode ein: ${c}`;return `<tr><td>${n}: ${t}</td><td><code class="id">${c}</code></td><td><button class="genCopy ghost" data-t="${esc(msg)}">Nachricht kopieren</button></td></tr>`}).join('')}</tbody></table>`}
 if($('genId'))$('genId').addEventListener('input',renderGen);
 if($('selfLoad'))$('selfLoad').onclick=async()=>{try{const {id,data}=await readCode($('selfCode').value);if(id!==G.id){$('selfMsg').textContent='Dieser Ergebniscode gehört zu einem anderen Zugangscode.';return}
  G.stage=Math.max(G.stage,Math.min(7,Number(data._stage)||1));v=clean(data);persist();restore(document);refreshAll();$('selfMsg').textContent='Dein Stand wurde übernommen.'}catch(e){$('selfMsg').textContent='Der Code konnte nicht gelesen werden. Bitte vollständig einfügen.'}};
@@ -786,14 +854,25 @@ function stLoad(){try{SL=JSON.parse(localStorage.getItem(CL)||'[]');if(!Array.is
 function stSave(){try{localStorage.setItem(CL,JSON.stringify(SL))}catch(e){$('stMsg').textContent='Die Liste konnte in diesem Browser nicht gespeichert werden. Erstelle eine Sicherung.'}}
 function stTouch(id,data){let e=SL.find(x=>x.id===id);if(!e){e={id,name:T(data.s_name)||'ohne Namen',note:'',stage:1};SL.push(e)}e.stage=Math.max(e.stage||1,Number(data._stage)||1);e.last=new Date().toLocaleDateString('de-DE');stSave();stRender()}
 function stOut(text,msg){$('stOutWrap').hidden=false;const ta=$('stOut');ta.value=text;ta.focus();ta.select();navigator.clipboard.writeText(text).then(()=>{$('stMsg').textContent=msg+' Die Nachricht ist kopiert.'}).catch(()=>{$('stMsg').textContent=msg+' Die Nachricht steht oben markiert zum Kopieren bereit.'})}
-function welcome(e){const m=T($('coachMail').value);return `Hallo ${e.name},\n\nfür unser Coaching bekommst du deine persönliche Kompass-Seite.\n\n1. Öffne ${STUDENT_URL}\n2. Gib deinen Zugangscode ein: ${accCode(e.id)}\n3. Lege beim ersten Öffnen ein eigenes Passwort fest und merk es dir gut. Ohne dein Passwort kann niemand deine Seite öffnen, auch ich nicht.${m?`\n4. Trag im Fahrplan als E-Mail-Adresse deines Coaches ${m} ein. Dorthin schickst du mir deine Ergebniscodes.`:''}\n\nZu Beginn ist Stufe 1 frei. Die weiteren Stufen schalte ich nach unseren Gesprächen frei.\n\nViele Grüße`}
-function stRender(){if(!COACH)return;$('stList').innerHTML=SL.length?`<table class="stack"><thead><tr><th>Name</th><th>Zugangscode</th><th>Stand</th><th>Aktionen</th></tr></thead><tbody>${SL.map((e,i)=>{const st=e.stage||1,nx=Math.min(7,st+1);return `<tr><td><b>${esc(e.name)}</b>${e.note?`<br><span class="note">${esc(e.note)}</span>`:''}</td><td><code class="id">${accCode(e.id)}</code></td><td>bis Stufe ${st} frei${e.last?`<br><span class="note">Code geladen am ${esc(e.last)}</span>`:''}</td><td><button class="ghost stAct" data-a="welcome" data-i="${i}">Zugangsnachricht</button>${st<7?`<button class="stAct" data-a="next" data-i="${i}">Stufe ${nx} freischalten</button>`:''}<button class="ghost stAct" data-a="codes" data-i="${i}">Alle Codes</button><button class="ghost stAct" data-a="del" data-i="${i}">Entfernen</button></td></tr>`}).join('')}</tbody></table>`:'<p class="note">Noch keine Schülerinnen oder Schüler angelegt.</p>'}
+function welcome(e){const m=T($('coachMail').value);return `Hallo ${e.name},\n\nfür unser Coaching bekommst du deine persönliche Kompass-Seite.\n\n1. Öffne ${STUDENT_URL}\n2. Gib deinen Zugangscode ein: ${accCode(e.id)}\n   Oder tippe direkt auf diesen Link, dann ist der Code schon eingetragen: ${STUDENT_URL}#zugang-${accCode(e.id)}\n3. Lege beim ersten Öffnen ein eigenes Passwort fest und merk es dir gut. Ohne dein Passwort kann niemand deine Seite öffnen, auch ich nicht.${m?`\n4. Trag im Fahrplan als E-Mail-Adresse deines Coaches ${m} ein. Dorthin schickst du mir deine Ergebniscodes.`:''}\n\nZu Beginn ist Stufe 1 frei. Die weiteren Stufen schalte ich nach unseren Gesprächen frei.\n\nViele Grüße`}
+function stRender(){if(!COACH)return;const cs=$('cardSel'),cur=cs.value,courses=[...new Set(SL.map(e=>e.note).filter(Boolean))];cs.innerHTML=`<option value="*">alle (${SL.length})</option>`+courses.map(c=>`<option value="${esc(c)}">${esc(c)} (${SL.filter(e=>e.note===c).length})</option>`).join('');if([...cs.options].some(o=>o.value===cur))cs.value=cur;$('stList').innerHTML=SL.length?`<table class="stack"><thead><tr><th>Name</th><th>Zugangscode</th><th>Stand</th><th>Aktionen</th></tr></thead><tbody>${SL.map((e,i)=>{const st=e.stage||1,nx=Math.min(7,st+1);return `<tr><td><b>${esc(e.name)}</b>${e.note?`<br><span class="note">${esc(e.note)}</span>`:''}</td><td><code class="id">${accCode(e.id)}</code></td><td>bis Stufe ${st} frei${e.last?`<br><span class="note">Code geladen am ${esc(e.last)}</span>`:''}</td><td><button class="ghost stAct" data-a="welcome" data-i="${i}">Zugangsnachricht</button>${st<7?`<button class="stAct" data-a="next" data-i="${i}">Stufe ${nx} freischalten</button>`:''}<button class="ghost stAct" data-a="card" data-i="${i}">Kärtchen</button><button class="ghost stAct" data-a="codes" data-i="${i}">Alle Codes</button><button class="ghost stAct" data-a="del" data-i="${i}">Entfernen</button></td></tr>`}).join('')}</tbody></table>`:'<p class="note">Noch keine Schülerinnen oder Schüler angelegt.</p>'}
 function stAction(b){const e=SL[Number(b.dataset.i)];if(!e)return;const a=b.dataset.a;
  if(a==='welcome')stOut(welcome(e),`Zugangsnachricht für ${e.name}.`);
- if(a==='next'){const nx=Math.min(7,(e.stage||1)+1),c=ucode(e.id,nx);e.stage=nx;stSave();stRender();stOut(`Hallo ${e.name},\n\nStufe ${nx} „${STAGES[nx-1]}“ ist jetzt für dich frei. Melde dich in deinem Kompass an und gib unter „Dein Fahrplan“ diesen Freischaltcode ein:\n\n${c}\n\nViele Grüße`,`Freischaltcode für ${e.name}, Stufe ${nx}: ${c}.`)}
+ if(a==='next'){const nx=Math.min(7,(e.stage||1)+1),c=ucode(e.id,nx);e.stage=nx;stSave();stRender();$('codeNext').innerHTML='';stOut(`Hallo ${e.name},\n\nStufe ${nx} „${STAGES[nx-1]}“ ist jetzt für dich frei. Tippe auf diesen Link und melde dich an, dann wird sie automatisch freigeschaltet:\n${STUDENT_URL}#frei-${c}\n\nOder gib in deinem Kompass unter „Dein Fahrplan“ diesen Freischaltcode ein: ${c}\n\nViele Grüße`,`Freischaltung für ${e.name}, Stufe ${nx}: ${c}.`)}
+ if(a==='card'){showCards([e])}
  if(a==='codes'){$('genId').value=accCode(e.id);renderGen();location.hash='laden';setTimeout(()=>$('genList').scrollIntoView(),50)}
  if(a==='del'){if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Wirklich entfernen?';return}SL.splice(Number(b.dataset.i),1);stSave();stRender();$('stMsg').textContent=`${e.name} wurde aus der Liste entfernt. Der Zugangscode funktioniert weiterhin.`}}
-function stInit(){stLoad();try{$('coachMail').value=localStorage.getItem('kompass-coach-mail')||''}catch(e){}
+function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true,alt:'QR-Code'})}
+let cardsList=[];
+function cardsHTML(list){const m=T($('coachMail').value),host=STUDENT_URL.replace(/^https?:\/\//,'');return list.map(e=>`<div class="kcard"><div class="kq">${qrSvg(STUDENT_URL+'#zugang-'+accCode(e.id))}</div><div><p class="kn">${esc(e.name)}</p>${e.note?`<p class="kk">${esc(e.note)}</p>`:''}<p class="kc">${accCode(e.id)}</p><ol><li>QR-Code scannen oder ${esc(host)} öffnen und den Code eingeben.</li><li>Eigenes Passwort festlegen und gut merken.</li>${m?`<li>Ergebniscodes an ${esc(m)} schicken.</li>`:''}</ol></div></div>`).join('')}
+function showCards(list){cardsList=list;$('cardsBox').hidden=!list.length;$('cardsPrev').innerHTML=cardsHTML(list);$('cardsMsg').textContent=`${list.length} Kärtchen. Auf A4 passen acht.`;$('cardsPrint').hidden=window.top!==window;$('cardsDl').hidden=!dl;$('cardsBox').scrollIntoView({block:'start'})}
+function stInit(){stLoad();
+ $('cardsMake').onclick=()=>{const c=$('cardSel').value;showCards(c==='*'?SL:SL.filter(e=>e.note===c))};
+ $('cardsDl').onclick=()=>{if(!cardsList.length)return;const c=$('cardSel').value,nm='Kompass-Zugangskarten'+(c&&c!=='*'?'-'+c.replace(/[^\p{L}\p{N}]+/gu,'-'):'')+'.html';save(nm,`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Kompass Zugangskarten</title><style>@page{size:A4;margin:10mm}body{margin:0}${CARDCSS}</style></head><body><div class="cards">${cardsHTML(cardsList)}</div></body></html>`).then(()=>{$('cardsMsg').textContent='Gesichert. Öffne die Datei im Browser und drucke sie aus.'})};
+ $('cardsPrint').onclick=()=>{document.body.classList.add('pc');window.print()};addEventListener('afterprint',()=>document.body.classList.remove('pc'));
+ $('bAdd').onclick=()=>{const course=T($('bCourse').value),names=$('bNames').value.split(/\r?\n/).map(x=>x.replace(/\t+/g,' ').replace(/^\s*\d+[.)]?\s+/,'').trim()).filter(Boolean);if(!names.length){$('bMsg').textContent='Bitte mindestens einen Namen eintragen.';return}
+  const made=[];let skip=0;names.forEach(n=>{if(SL.some(x=>x.name===n&&x.note===course)){skip++;return}let id;do{id=newId()}while(SL.some(x=>x.id===id));const e={id,name:n,note:course,stage:1};SL.push(e);made.push(e)});
+  stSave();stRender();$('bNames').value='';$('bMsg').textContent=`${made.length} Zugänge erstellt${skip?`, ${skip} schon vorhanden und übersprungen`:''}.`;if(course)$('cardSel').value=course;if(made.length)showCards(made)};try{$('coachMail').value=localStorage.getItem('kompass-coach-mail')||''}catch(e){}
  $('coachMail').addEventListener('input',()=>{try{localStorage.setItem('kompass-coach-mail',$('coachMail').value)}catch(e){}});
  $('stAdd').onclick=()=>{const n=T($('stName').value);if(!n){$('stMsg').textContent='Bitte einen Vornamen eintragen.';return}let id;do{id=newId()}while(SL.some(x=>x.id===id));const e={id,name:n,note:T($('stNote').value),stage:1};SL.push(e);stSave();stRender();$('stName').value='';$('stNote').value='';stOut(welcome(e),`Zugang für ${n} erstellt.`)};
  $('stBackup').onclick=()=>stOut('KOMPASSLISTE.'+b64(te.encode(JSON.stringify(SL))),'Sicherung erstellt. Speichere den Text an einem geschützten Ort.');
@@ -803,7 +882,7 @@ function stInit(){stLoad();try{$('coachMail').value=localStorage.getItem('kompas
 let lgMode='login';
 function setupMode(on){lgMode=on?'setup':'login';$('lgPw2Wrap').hidden=!on;$('lgRestoreWrap').hidden=!on;$('lgBtn').textContent=on?'Seite einrichten':'Anmelden';$('loginIntro').textContent=on?'Willkommen! Lege jetzt ein eigenes Passwort fest, mindestens 6 Zeichen. Merk es dir gut, niemand sonst kann es zurücksetzen.':'Melde dich mit dem Zugangscode von deinem Coach und deinem Passwort an.';$('lgPw').autocomplete=on?'new-password':'current-password'}
 function showLogin(){document.body.classList.add('out');setupMode(false);$('lgPw').value='';$('lgPw2').value='';$('lgMsg').textContent='';let last='';try{last=localStorage.getItem('kompass-last')||''}catch(e){}const h=location.hash.match(/^#zugang-([A-Za-z0-9-]+)$/);if(h)last=h[1];$('lgCode').value=last;const id=parseAcc(last);if(id&&!slotGet(id))setupMode(true)}
-function startSession(id,data){G={id,stage:Math.max(1,Math.min(7,Number(data._stage)||1))};v=data;v._stage=G.stage;loaded=false;try{localStorage.setItem('kompass-last',accCode(id))}catch(e){}document.body.classList.remove('out');$('lgPw').value='';$('lgPw2').value='';$('lgRestore').value='';$('lgMsg').textContent='';restore(document);refreshAll();scrollTo(0,0)}
+function startSession(id,data){G={id,stage:Math.max(1,Math.min(7,Number(data._stage)||1))};v=data;v._stage=G.stage;loaded=false;try{localStorage.setItem('kompass-last',accCode(id))}catch(e){}document.body.classList.remove('out');$('lgPw').value='';$('lgPw2').value='';$('lgRestore').value='';$('lgMsg').textContent='';cardIdx=Math.min(firstOpen(),ITEMS.length);notice='';restore(document);refreshAll();collapseDone();renderResume();scrollTo(0,0);if(pendingUnlock){const r=unlockWith(pendingUnlock);pendingUnlock=null;$('lgPending').hidden=true;notice=r.msg;renderResume();if(r.hit)setTimeout(()=>{location.hash=SEC[r.hit]},50)}}
 function initLogin(){
  $('lgCode').addEventListener('input',()=>{const id=parseAcc($('lgCode').value);setupMode(!!id&&!slotGet(id))});
  $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const id=parseAcc($('lgCode').value),pw=$('lgPw').value,msg=$('lgMsg');
@@ -837,7 +916,7 @@ $('dlgYes').onclick=()=>{v={_stage:G.stage,coach_mail:v.coach_mail};loaded=false
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').hidden=true});
 
 initFin();
-if(COACH){restore(document);refreshAll();stInit()}else initLogin();
+if(COACH){restore(document);refreshAll();stInit()}else{initLogin();hashAction();addEventListener('hashchange',hashAction)}
 }
 </script>
 </body>
