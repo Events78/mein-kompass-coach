@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="de" data-mode="__MODE__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE: ruhig, ermutigend, auf Augenhöhe mit 16- bis 19-Jährigen; Coachversion sachlich
+   IDEA: ein Kompass, der sich beim Ausfüllen selbst einnordet
+   PICTURE: Stärkenprofil als Kompassrose, Nadel zeigt auf die stärkste Seite
+   COLOUR and TYPE: tiefes Petrol, Korall als Nadel, helles Salbei; Fraunces + Inter
+   LAYOUT: Kopfband mit Kompass, Schrittleiste, eine ruhige Spalte pro Modul */
+:root{color-scheme:light dark;--bg:light-dark(#f3f6f3,#0d1918);--card:light-dark(#fff,#142423);--ink:light-dark(#12302e,#e6efed);--mut:light-dark(#506664,#9fb5b2);--deep:light-dark(#0d4d4a,#0a3634);--acc:#ff6b4a;--accd:light-dark(#d2482a,#ff8a6e);--sky:light-dark(#dcefe9,#1b3634);--line:light-dark(#d3ddd9,#2a4341);--coach:light-dark(#fff4e0,#2e2614);--coachl:light-dark(#e8b85c,#8a6a2a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(26px,4vw,34px)}h3{font-size:19px;margin-top:1.4em}
+p{margin:.4em 0 .9em;max-width:68ch}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:860px;margin:auto}
+header{background:var(--deep);color:#f4fbf9}
+header .wrap{max-width:1100px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:center}
+header p{color:#cfe5e0}
+.meta{font-size:14px;color:#a9cfc8}
+.badge{display:inline-block;background:#e8b85c;color:#2b2008;font-weight:600;font-size:13px;padding:3px 10px;border-radius:99px;margin-bottom:10px}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+nav{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;display:flex;gap:4px;padding:8px max(5vw,16px);scrollbar-width:none}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:99px;font-size:14px;font-weight:500}
+.scroll a:hover,.scroll a:focus-visible{background:var(--sky)}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+section.band{border-bottom:1px solid var(--line)}
+.step{font-size:14px;color:var(--accd);font-weight:600;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+.ch{background:var(--coach);border-left:4px solid var(--coachl);border-radius:12px;padding:12px 16px;margin:14px 0;font-size:15px}
+.ch b:first-child{display:block;margin-bottom:4px}
+.ch p{margin:.3em 0}
+label.t{display:block;margin:16px 0;font-weight:500}
+textarea,input[type=text],input[type=date],select{display:block;width:100%;margin-top:6px;font:16px/1.4 Inter,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:84px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:14px 0}
+legend{padding:0;margin-bottom:8px;font-weight:500;float:left;width:100%}
+.opts{clear:both;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:420px}
+.opts.five{grid-template-columns:repeat(5,minmax(0,1fr));max-width:350px}
+.opts label,.scale label{position:relative}
+.opts input,.scale input{position:absolute;opacity:0;inset:0;margin:0}
+.opts span{display:grid;place-items:center;height:44px;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer;background:var(--bg)}
+.opts input:checked+span{background:var(--deep);color:#fff;border-color:var(--deep)}
+.opts input:focus-visible+span,.scale input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.legend{font-size:14px;color:var(--mut)}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.track{height:12px;background:var(--sky);border-radius:99px;position:relative}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--deep)}
+.track b{position:absolute;top:-3px;width:4px;height:18px;border-radius:2px;background:var(--acc)}
+.track u{position:absolute;top:-6px;bottom:-6px;width:0;border-left:2px dashed var(--mut)}
+.row>span:first-child{hyphens:auto;overflow-wrap:anywhere}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.top{border-left:4px solid var(--acc)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--sky);margin:0 6px 6px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:10px 0;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--deep)}
+.scale{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.scale span{display:grid;place-items:center;width:36px;height:44px;border:1px solid var(--line);border-radius:8px;font-weight:600;cursor:pointer;background:var(--bg)}
+.scale input:checked+span{background:var(--acc);color:#fff;border-color:var(--acc)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.days label{display:grid;justify-items:center;gap:4px;font-size:13px;cursor:pointer}
+.days input{width:26px;height:26px;accent-color:var(--acc)}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--deep);background:var(--deep);color:#fff;cursor:pointer;margin:6px 8px 6px 0}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.note{font-size:14px;color:var(--mut)}
+.hint{background:var(--sky);border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
+.sum h3{margin-top:1em}.sum p{margin:.2em 0 .6em}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:32px}
+.refs li{margin-bottom:8px;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;vertical-align:top;padding:8px 6px;border-bottom:1px solid var(--line)}th{font-weight:600}
+.dlg{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg[hidden]{display:none}
+.dlg div{background:var(--card);border-radius:16px;padding:22px;max-width:420px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.via{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 12px}
+.via .chk{margin:6px 0;font-size:15px}
+@media(max-width:700px){header .wrap{grid-template-columns:minmax(0,1fr)}.fig{min-height:310px}.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:7.5em minmax(0,1fr) 2.6em;font-size:14px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+@media print{nav,button,.dlg,#coach,.noprint{display:none!important}body{background:#fff}header{background:#0d4d4a;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#needle{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div>
+  <!--C--><span class="badge">Coachversion</span><!--/C-->
+  <h1>Mein Kompass</h1>
+  <!--S--><p>Ein Coaching zum Selbermachen: Du findest heraus, was du gut kannst, trainierst deine Stärken, wählst, woran du arbeiten willst, und setzt dir ein Ziel für die nächsten Wochen.</p>
+  <p class="meta">Für die Oberstufe · etwa 45 Minuten, gern in mehreren Etappen · keine Noten, keine Diagnose</p><!--/S-->
+  <!--C--><p>Dieselbe App wie für die Schülerinnen und Schüler, ergänzt um Coachhinweise in jedem Schritt, eine erweiterte Auswertung und einen Gesprächsleitfaden. Ergebnisse aus der Schülerversion lassen sich per Ergebniscode laden.</p>
+  <p class="meta">Nicht an Schülerinnen und Schüler weitergeben · Schülerversion: events78.github.io/mein-kompass</p><!--/C-->
+ </div>
+ <div class="fig"><svg id="radar" role="img" aria-label="Kompass mit dem Stärkenprofil"></svg></div>
+</div></header>
+
+<nav aria-label="Module"><div class="scroll">
+ <!--C--><a href="#laden">Laden</a><!--/C--><a href="#start">Start</a><a href="#staerken">Stärken</a><a href="#profil">Profil</a><a href="#training">Training</a><a href="#fremdblick">Fremdblick</a><a href="#entwicklung">Entwicklung</a><a href="#ziel">Ziel</a><a href="#perspektive">Perspektive</a><a href="#ergebnis">Ergebnis</a><a href="#rueckblick">Rückblick</a><!--C--><a href="#coach">Leitfaden</a><!--/C-->
+</div></nav>
+
+<main>
+<!--C--><section class="band" id="laden"><div class="wrap">
+ <div class="step">Für Coaches</div>
+ <h2>Ergebnis einer Schülerin oder eines Schülers laden</h2>
+ <p>In der Schülerversion gibt es unter „Ergebnis“ den Knopf „Ergebniscode kopieren“. Die Person schickt dir diesen Code, etwa per Schulmail oder Messenger der Schule. Füge ihn hier ein. Die Antworten erscheinen dann in allen Schritten, zusammen mit der erweiterten Auswertung. Geladene Daten werden nicht gespeichert und sind nach dem Schließen der Seite weg.</p>
+ <label class="t">Ergebniscode<textarea id="codeIn" placeholder="KOMPASS1:…"></textarea></label>
+ <button id="codeLoad">Laden</button><button id="codeClear" class="ghost">Leeren</button>
+ <p class="note" id="codeMsg" aria-live="polite"></p>
+</div></section><!--/C-->
+
+<section class="band" id="start"><div class="wrap">
+ <div class="step">Schritt 1</div>
+ <h2>Bevor es losgeht</h2>
+ <p>Hier gibt es keine richtigen oder falschen Antworten. Du entscheidest selbst, was du später im Coachinggespräch zeigst. Denk beim Ausfüllen an die letzten vier bis sechs Wochen und beschreibe, wie du dich wirklich verhältst, nicht wie du gern wärst.</p>
+ <label class="chk noprint"><input type="checkbox" id="saveToggle"><span>Antworten auf diesem Gerät zwischenspeichern. Sie bleiben nur in diesem Browser und werden nirgendwohin gesendet. Auf einem geteilten Schulgerät besser ausgeschaltet lassen.</span></label>
+ <label class="t">Vorname (freiwillig)<input type="text" data-k="s_name"></label>
+ <label class="t">Was läuft in der Schule gerade gut?<textarea data-k="s_gut"></textarea></label>
+ <label class="t">Was kostet dich im Moment besonders viel Kraft?<textarea data-k="s_kraft"></textarea></label>
+ <label class="t">Was erhoffst du dir von diesem Coaching?<textarea data-k="s_wunsch"></textarea></label>
+ <p class="note">Wenn dich gerade etwas stark belastet, sprich mit einer Person deines Vertrauens, der Beratungslehrkraft oder der Schulsozialarbeit. Die Nummer gegen Kummer ist kostenlos und anonym erreichbar: 116 111.</p>
+ <!--C--><div class="ch"><b>Coachhinweis: Einstieg</b><p>Freiwilligkeit und Vertraulichkeit ausdrücklich klären: Was bleibt im Gespräch, was erfährt wer? Die Startfragen sind ein Türöffner. Mit dem anfangen, was gut läuft, schafft eine ressourcenorientierte Grundstimmung. Bei Antworten zur Belastung aufmerksam sein: Coaching ersetzt keine Beratung oder Therapie.</p><p>Frage: „Was müsste am Ende unserer Treffen anders sein, damit sich das für dich gelohnt hat?“</p></div><!--/C-->
+</div></section>
+
+<section class="band" id="staerken"><div class="wrap">
+ <div class="step">Schritt 2</div>
+ <h2>Stärkencheck</h2>
+ <p>40 Aussagen aus zehn Bereichen. Wähle, wie häufig das auf dich zutrifft.</p>
+ <p class="legend">1 trifft gar nicht zu · 2 selten · 3 teilweise · 4 meistens · 5 fast immer · ? kann ich nicht beurteilen</p>
+ <progress id="prog" max="40" value="0"></progress>
+ <p class="note" id="count">0 von 40 beantwortet</p>
+ <!--C--><div class="ch"><b>Coachhinweis: Ausfüllen</b><p>Am besten vorab zu Hause oder in Ruhe allein ausfüllen lassen, nicht unter Beobachtung. Hinweis geben: tatsächliches Verhalten bewerten, nicht das Wunschbild. „?“ ist ausdrücklich erlaubt und besser als Raten.</p></div><!--/C-->
+ <div id="items"></div>
+ <p><a href="#profil">Weiter zu deinem Profil</a></p>
+</div></section>
+
+<section class="band" id="profil"><div class="wrap">
+ <div class="step">Schritt 3</div>
+ <h2>Dein Stärkenprofil</h2>
+ <p>Die Balken zeigen, wie häufig du ein Verhalten bei dir beobachtest. Die gestrichelte Linie ist deine persönliche Mitte, der Durchschnitt über alle Bereiche. Was deutlich rechts davon liegt, ist eine relative Stärke. Was deutlich links liegt, ist ein mögliches Entwicklungsfeld. Ein niedriger Wert heißt nicht, dass du etwas nicht kannst. Oft fehlten Gelegenheit, Übung oder Unterstützung.</p>
+ <div id="profile"></div>
+ <div id="topcards"></div>
+ <h3>Deine Kompetenzbereiche</h3>
+ <p class="note">Die zehn Bereiche lassen sich fünf großen Kompetenzbereichen zuordnen, die die Forschung zu sozialen, emotionalen und Verhaltenskompetenzen unterscheidet (BESSI-Modell nach Soto und Kollegen).</p>
+ <div id="domains"></div>
+ <!--C--><div class="ch"><b>Coachhinweis: Erweiterte Auswertung</b><div id="coachAna"><p>Erscheint, sobald Antworten vorliegen.</p></div></div>
+ <div class="ch"><b>Coachhinweis: Profilgespräch</b><p>Nicht die Zahlen besprechen, sondern Situationen. „Woran merkst du, dass das eine Stärke von dir ist?“ „Erzähl mir von einem Moment, in dem du das gezeigt hast.“ Das relative Profil ist aussagekräftiger als die absolute Höhe: Manche kreuzen generell hoch, andere generell vorsichtig an. Bei „uneinheitlichen“ Bereichen nachfragen, welche Aussage gut und welche nicht passt.</p></div><!--/C-->
+ <h3>Optional: Dein Ergebnis aus dem VIA-Stärkentest</h3>
+ <p>Der VIA-Fragebogen ist ein wissenschaftlich geprüfter Test zu 24 Charakterstärken. Du kannst ihn kostenlos auf <a href="https://www.viacharacter.org" target="_blank" rel="noopener">viacharacter.org</a> machen, auch auf Deutsch. Für unter 18-Jährige gibt es dort eine Jugendversion. Kreuze hier deine fünf stärksten Stärken aus dem Ergebnis an. Der Kompass zeigt dir dann, zu welchen Bereichen sie passen und wo beide Ergebnisse übereinstimmen.</p>
+ <div class="via" id="via"></div>
+ <p class="note" id="viamsg" aria-live="polite"></p>
+ <div id="viares"></div>
+ <h3>Nachdenken über dein Profil</h3>
+ <label class="t">Wann hast du eine deiner Top-Stärken zuletzt gezeigt? Beschreibe die Situation.<textarea data-k="r_beleg"></textarea></label>
+ <label class="t">Was überrascht dich am Ergebnis?<textarea data-k="r_ueberr"></textarea></label>
+ <label class="t">Was möchtest du an dir ausdrücklich so behalten, wie es ist?<textarea data-k="r_behalten"></textarea></label>
+</div></section>
+
+<section class="band" id="training"><div class="wrap">
+ <div class="step">Schritt 4</div>
+ <h2>Stärkentraining: sieben Tage</h2>
+ <p>Stärken wachsen, wenn man sie bewusst einsetzt. Die bekannteste Übung dazu ist gut untersucht: Eine Woche lang setzt du jeden Tag eine Stärke auf eine neue Weise ein. Studien zeigen danach mehr Zufriedenheit, und die Stärke wird häufiger genutzt. Du kannst auch einen schwächeren Bereich trainieren. Auch das hat in Studien gewirkt.</p>
+ <label class="t">Welche Stärke trainierst du?<select data-k="t_cat" id="tcat"></select></label>
+ <div id="tideas"></div>
+ <label class="t">Mein eigener Plan für diese Woche:<textarea data-k="t_plan" placeholder="z. B. Ich bringe in jeder Unterrichtsstunde eine eigene Frage ein."></textarea></label>
+ <h3>Mein Trainingsprotokoll</h3>
+ <p class="note">Hake jeden Tag ab, an dem du die Stärke bewusst eingesetzt hast, und notiere kurz wie.</p>
+ <div class="days" id="days"></div>
+ <div id="daynotes"></div>
+ <h3>Zusatzübung: Drei gute Dinge</h3>
+ <p>Schreib eine Woche lang jeden Abend drei Dinge auf, die gut liefen, und welche deiner Stärken dabei eine Rolle gespielt hat. Auch diese Übung stammt aus der Studie von Seligman und Kollegen.</p>
+ <label class="t">Beispiel von heute:<textarea data-k="t_three"></textarea></label>
+ <h3>Nach sieben Tagen</h3>
+ <div id="tcount"></div>
+ <label class="t">Was hat sich verändert? Was war leicht, was schwer?<textarea data-k="t_refl"></textarea></label>
+ <label class="t">Wie willst du die Stärke weiter nutzen?<textarea data-k="t_next"></textarea></label>
+ <!--C--><div class="ch"><b>Coachhinweis: Stärkentraining</b><p>Gemeinsam eine Stärke auswählen und die erste Umsetzung für morgen konkret planen. Wichtig ist „neu“: nicht das, was die Person ohnehin tut. Im Folgetermin das Protokoll ansehen: Wann hat es geklappt, was war anders an diesen Tagen? Werden weniger als drei Tage erreicht, die Übung verkleinern statt bewerten.</p><p>Zur Wirkung: Die Meta-Analyse von Schutte und Malouff (2019) findet für Signaturstärken-Interventionen positive Effekte auf Wohlbefinden. Proyer und Kollegen (2015) fanden Effekte auch beim Training schwächerer Stärken. Die Effekte sind moderat, die Studienlage für Jugendliche ist noch dünn.</p></div><!--/C-->
+</div></section>
+
+<section class="band" id="fremdblick"><div class="wrap">
+ <div class="step">Schritt 5</div>
+ <h2>Der Blick von außen</h2>
+ <p>Andere sehen manchmal Stärken, die du selbst übersiehst. Gib dein Gerät einer Person, die dich gut kennt, etwa einer Freundin, einem Elternteil, einer Trainerin oder Lehrkraft. Sie schätzt dich in zehn Bereichen ein. Dieser Schritt ist freiwillig.</p>
+ <label class="t">Wer schätzt dich ein? (Vorname oder Rolle)<input type="text" data-k="o_name"></label>
+ <p class="legend">Frage an die Person: Wie stark zeigt sich das im Alltag? 1 kaum · 5 sehr deutlich</p>
+ <div id="other"></div>
+ <h3>Vergleich</h3>
+ <div id="johari"></div>
+ <label class="t">Was nimmst du aus dem Blick von außen mit?<textarea data-k="o_mit"></textarea></label>
+ <!--C--><div class="ch"><b>Coachhinweis: Fremdblick</b><p>Die Auswertung folgt dem Johari-Fenster. Abweichungen ab einem Punkt werden markiert. „Vielleicht unterschätzt“ ist oft der stärkste Gesprächsanlass: „Was glaubst du, hat die Person da gesehen?“ Bei „Gesprächsanlass“ nicht korrigieren, sondern neugierig fragen, in welchen Situationen die Person die Stärke zeigt, die andere nicht sehen. Die Fremdeinschätzung ist eine Einzelmeinung, kein Urteil.</p></div><!--/C-->
+</div></section>
+
+<section class="band" id="entwicklung"><div class="wrap">
+ <div class="step">Schritt 6</div>
+ <h2>Woran will ich arbeiten?</h2>
+ <p>Wähle höchstens zwei Bereiche. Die Liste beginnt mit deinen niedrigsten Werten, entscheidend ist aber, was dir selbst wichtig ist.</p>
+ <div id="devpick"></div>
+ <p class="note" id="devmsg" aria-live="polite"></p>
+ <div id="devdetail"></div>
+ <!--C--><div class="ch"><b>Coachhinweis: Entwicklungsfelder</b><p>Lösungsorientiert nach de Shazer arbeiten: Skalierungsfrage, dann Ausnahmen suchen („Wann war es schon ein bisschen besser?“), dann den nächsten Punkt auf der Skala konkret beschreiben lassen. Die Wahl liegt bei der Person, auch wenn ein anderer Bereich aus Coachsicht wichtiger scheint. Selbst gewählte Ziele werden nach der Selbstbestimmungstheorie eher umgesetzt.</p></div><!--/C-->
+</div></section>
+
+<section class="band" id="ziel"><div class="wrap">
+ <div class="step">Schritt 7</div>
+ <h2>Mein Ziel für die nächsten Wochen</h2>
+ <p>Du arbeitest hier mit der WOOP-Methode: Wunsch, bestes Ergebnis, Hindernis, Plan. Studien mit Schülerinnen und Schülern zeigen, dass dieses Vorgehen mehr bewirkt als bloßes positives Denken. Nimm dir ein Ziel, das du selbst beeinflussen kannst und das in sechs bis acht Wochen erreichbar ist.</p>
+ <label class="t">W · Mein Wunsch: Was möchte ich erreichen?<textarea data-k="g_w"></textarea></label>
+ <label class="t">O · Bestes Ergebnis: Was wäre dann anders, und wie fühlt sich das an?<textarea data-k="g_o"></textarea></label>
+ <label class="t">O · Hindernis: Was in mir hält mich am ehesten auf? Eine Gewohnheit, ein Gefühl, ein Gedanke?<textarea data-k="g_h"></textarea></label>
+ <h3>P · Mein Plan</h3>
+ <div class="two">
+  <label class="t">Wenn … (Situation oder Hindernis)<input type="text" data-k="g_if1" placeholder="z. B. ich nach der Schule aufs Sofa will"></label>
+  <label class="t">dann werde ich …<input type="text" data-k="g_then1" placeholder="z. B. zuerst 20 Minuten am Schreibtisch lernen"></label>
+  <label class="t">Wenn …<input type="text" data-k="g_if2"></label>
+  <label class="t">dann werde ich …<input type="text" data-k="g_then2"></label>
+ </div>
+ <label class="t">Mein erster kleiner Schritt, und wann ich ihn mache:<input type="text" data-k="g_first"></label>
+ <div class="two">
+  <label class="t">So sieht es heute aus (messbar):<input type="text" data-k="g_now" placeholder="z. B. an 1 von 5 Tagen"></label>
+  <label class="t">Daran erkenne ich den Erfolg:<input type="text" data-k="g_succ" placeholder="z. B. an 4 von 5 Tagen"></label>
+ </div>
+ <label class="t">Wer oder was unterstützt mich?<input type="text" data-k="g_help"></label>
+ <label class="t">Wann überprüfe ich mein Ziel?<input type="date" data-k="g_date"></label>
+ <div class="t"><b>Wie wichtig ist mir das Ziel?</b> (0 bis 10)<div class="scale" id="sc_imp"></div></div>
+ <div class="t"><b>Wie zuversichtlich bin ich, es umzusetzen?</b> (0 bis 10)<div class="scale" id="sc_conf"></div></div>
+ <div id="confhint"></div>
+ <h3>Zielcheck</h3>
+ <div id="gcheck"></div>
+ <!--C--><div class="ch"><b>Coachhinweis: WOOP und Wenn-dann-Pläne</b><p>Reihenfolge einhalten: erst das positive Bild ausmalen lassen, dann das innere Hindernis. Gerade dieser Kontrast macht die Wirkung aus (Oettingen). Das Hindernis soll in der Person liegen, nicht bei Lehrkräften oder Umständen. Wenn-dann-Sätze möglichst konkret: Ort, Zeit, Auslöser. Liegt die Zuversicht unter 7, das Ziel verkleinern. Liegt die Wichtigkeit unter 7, fragen, ob es wirklich das eigene Ziel ist.</p></div><!--/C-->
+</div></section>
+
+<section class="band" id="perspektive"><div class="wrap">
+ <div class="step">Schritt 8 · optional</div>
+ <h2>Zielperspektive nach der Schule</h2>
+ <p>Dieser Teil hilft bei der Frage, wohin es nach dem Abitur gehen könnte. Er beruht auf dem Interessenmodell von John Holland, das auch viele Berufsberatungen nutzen. Bewerte, wie gern du die Tätigkeiten machen würdest, unabhängig davon, ob du sie schon kannst.</p>
+ <p class="legend">1 gar nicht gern · 5 sehr gern</p>
+ <div id="riasec"></div>
+ <div id="riasecres"></div>
+ <h3>Mein Bild in drei Jahren</h3>
+ <label class="t">Stell dir vor, es ist drei Jahre später und du bist zufrieden. Was machst du, und wo bist du?<textarea data-k="f_bild"></textarea></label>
+ <label class="t">Was ist dir dabei wichtig, etwa Menschen, Freiheit, Sicherheit, Sinn, Bewegung?<textarea data-k="f_werte"></textarea></label>
+ <label class="t">Welche deiner Stärken nutzt du dort?<textarea data-k="f_staerken"></textarea></label>
+ <label class="t">Was ist ein nächster Schritt zur Orientierung? (Praktikum, Hochschulinfotag, Termin bei der Berufsberatung, Gespräch mit jemandem aus dem Feld)<textarea data-k="f_next"></textarea></label>
+ <p class="note">Weiter vertiefen kannst du das mit Check-U, dem kostenlosen Erkundungstool der Bundesagentur für Arbeit, und im Gespräch mit der Berufsberatung an deiner Schule.</p>
+ <!--C--><div class="ch"><b>Coachhinweis: Perspektive</b><p>Der Interessencode zeigt Richtungen, keine Berufsempfehlung. Gut verbinden lässt sich das mit den Top-Stärken: „Wo könntest du deine Stärke und dein Interesse zusammen einsetzen?“ Für eine belastbare Studien- und Berufswahl auf Check-U und die Berufsberatung der Agentur für Arbeit verweisen.</p></div><!--/C-->
+</div></section>
+
+<section class="band" id="ergebnis"><div class="wrap">
+ <div class="step">Schritt 9</div>
+ <h2>Mein Kompass auf einen Blick</h2>
+ <p>Diese Übersicht bringst du ins Coachinggespräch mit. Sichere sie, bevor du die Seite schließt.</p>
+ <div class="card sum" id="summary"></div>
+ <div class="noprint">
+ <!--S--><button id="codeBtn">Ergebniscode für den Coach kopieren</button><!--/S-->
+ <button id="copyBtn" class="ghost">Text kopieren</button>
+ <button id="dlTxt" class="ghost" hidden>Als Textdatei sichern</button>
+ <button id="dlHtml" class="ghost" hidden>Als Druckseite sichern</button>
+ <button id="printBtn" class="ghost" hidden>Drucken</button>
+ <button id="resetBtn" class="ghost">Alles löschen</button>
+ <p class="note" id="outmsg" aria-live="polite"></p>
+ <!--S--><p class="note">Der Ergebniscode enthält alle deine Antworten. Gib ihn nur an deinen Coach weiter.</p><!--/S-->
+ <textarea id="fallback" hidden readonly aria-label="Ergebnis als Text"></textarea>
+ </div>
+</div></section>
+
+<section class="band" id="rueckblick"><div class="wrap">
+ <div class="step">Nach zwei bis vier Wochen</div>
+ <h2>Rückblick</h2>
+ <p>Ziele werden selten im ersten Anlauf perfekt. Wichtig ist, was du daraus lernst und wie du den Plan anpasst.</p>
+ <label class="t">Was habe ich tatsächlich ausprobiert?<textarea data-k="v_tried"></textarea></label>
+ <div class="t"><b>Wo stehe ich jetzt bei meinem Ziel?</b> (0 bis 10)<div class="scale" id="sc_rev"></div></div>
+ <label class="t">Was hat geholfen? Welche Belege habe ich für Fortschritt?<textarea data-k="v_help"></textarea></label>
+ <label class="t">Was hat nicht funktioniert, und woran lag es?<textarea data-k="v_not"></textarea></label>
+ <label class="t">Was ändere ich am Plan? Neuer Wenn-dann-Satz:<textarea data-k="v_change"></textarea></label>
+ <!--C--><div class="ch"><b>Coachhinweis: Folgetermin</b><p>Mit Fortschritten beginnen, auch kleinen. Die Skala von heute mit der aus Schritt 6 vergleichen. Nicht Erreichtes als Information behandeln: Was sagt uns das über den Plan? Dann den Wenn-dann-Plan anpassen und einen neuen Termin vereinbaren.</p></div><!--/C-->
+</div></section>
+
+<!--C--><section class="band" id="coach"><div class="wrap">
+ <div class="step">Leitfaden</div>
+ <h2>Für Coaches und Lehrkräfte</h2>
+ <p>Der Bogen ist ein eigenentwickeltes Reflexionsinstrument. Er ist kein normierter oder validierter Test und eignet sich nicht für Auswahl, Benotung oder Diagnose. Die Werte sind Ausgangspunkt für ein Gespräch über konkrete Situationen.</p>
+ <details open><summary>Ablauf in zwei bis drei Terminen</summary>
+  <p><b>Vorab:</b> Stärkencheck zu Hause ausfüllen, Ergebniscode schicken lassen.</p>
+  <p><b>Termin 1, etwa 45 Minuten.</b> Einstieg und Vertraulichkeit (5 Min.). Profilgespräch mit Belegen aus dem Alltag (15 Min.). Stärkentraining für die kommende Woche planen (10 Min.). Entwicklungsfeld wählen und WOOP-Ziel formulieren (15 Min.). Bis zum nächsten Termin: Trainingsprotokoll führen und Fremdeinschätzung einholen.</p>
+  <p><b>Termin 2 nach zwei bis vier Wochen, etwa 30 Minuten.</b> Trainingsprotokoll und Rückblick, Fremdblick vergleichen, Wenn-dann-Plan anpassen.</p>
+  <p><b>Optional Termin 3.</b> Interessencheck und Zukunftsbild, Verbindung zu Praktika und Berufsberatung.</p>
+ </details>
+ <details><summary>Gesprächsführung nach dem GROW-Modell</summary>
+  <p><b>Goal:</b> Was soll am Ende dieses Gesprächs klarer sein als jetzt?</p>
+  <p><b>Reality:</b> Woran merkst du, dass das eine Stärke von dir ist? Wann war das Problem schon einmal kleiner? Wo stehst du auf einer Skala von 0 bis 10?</p>
+  <p><b>Options:</b> Was wäre ein Punkt höher, ganz konkret? Welche deiner Stärken kannst du dafür nutzen? Was hat anderen in so einer Lage geholfen?</p>
+  <p><b>Will:</b> Was machst du als Erstes, und wann? Wie zuversichtlich bist du? Was bräuchte es für einen Punkt mehr Zuversicht?</p>
+  <p>Haltung: Stärken zuerst, Fragen statt Ratschläge, Verantwortung für Ziel und Weg bleibt bei der Schülerin oder dem Schüler.</p>
+ </details>
+ <details><summary>So wird ausgewertet</summary>
+  <p><b>Bereichswerte.</b> Zehn gleich gewichtete Bereiche mit je vier Aussagen, Antworten 1 bis 5. Der Bereichswert ist der Mittelwert, gebildet nur bei mindestens drei gültigen Antworten. „?“ zählt nicht.</p>
+  <p><b>Persönliche Mitte und relatives Profil.</b> Die Mitte ist der Durchschnitt aller auswertbaren Bereiche. Bereiche ab 0,4 Punkten darüber gelten als relative Stärke, ab 0,4 darunter als mögliches Entwicklungsfeld. Diese Ipsativ-Betrachtung gleicht aus, dass Menschen die Skala unterschiedlich nutzen. Normwerte gibt es nicht.</p>
+  <p><b>Kompetenzbereiche.</b> Die zehn Bereiche werden fünf Domänen des BESSI-Modells zugeordnet und dort gemittelt. Die Zuordnung ist inhaltlich begründet, nicht statistisch geprüft.</p>
+  <p><b>Antwortmuster.</b> Hinweise erscheinen bei mehr als acht „?“, bei nahezu identischen Antworten über alle Aussagen und bei Bereichen, in denen die vier Antworten drei oder mehr Punkte auseinanderliegen.</p>
+  <p><b>Fremdblick.</b> Eine Einschätzung pro Bereich, 1 bis 5. Ab einem Punkt Abweichung zur Selbsteinschätzung wird markiert, ob die Person sich unter- oder überschätzt.</p>
+  <p><b>VIA-Abgleich.</b> Die 24 VIA-Charakterstärken sind den zehn Bereichen zugeordnet, jeweils mit einem Haupt- und teils einem Nebenbereich. Ein Bereich gilt als bestätigt, wenn er zu den drei stärksten im Kompass gehört und eine der fünf VIA-Top-Stärken dorthin zeigt.</p>
+  <p><b>Interessencheck.</b> 18 eigene Aussagen nach RIASEC, drei pro Typ. Der Code besteht aus den drei höchsten Mittelwerten.</p>
+ </details>
+ <details><summary>Theoretische Verankerung der zehn Bereiche</summary>
+  <table class="stack"><thead><tr><th>Bereich</th><th>VIA-Charakterstärken</th><th>BESSI-Domäne und Facetten</th><th>Weitere Forschung</th></tr></thead><tbody id="theory"></tbody></table>
+  <p class="note">Die Zuordnung ist eine inhaltliche Verankerung durch die Autorin bzw. den Autor des Bogens und nicht empirisch geprüft. Sie zeigt, welche etablierten Konstrukte ein Bereich berührt.</p>
+ </details>
+ <details><summary>Grenzen und Weiterverweis</summary>
+  <p>Selbstauskünfte schwanken mit Stimmung und Situation. Die vier Aussagen pro Bereich reichen für ein Gespräch, nicht für eine Messung. Wer belastbare Werte braucht, nutzt validierte Instrumente: den VIA-Fragebogen (kostenlos online) für Charakterstärken oder das BESSI in der deutschen Fassung BESSI-G für soziale, emotionale und Verhaltenskompetenzen. BESSI ist für nicht kommerzielle Zwecke frei nutzbar.</p>
+  <p>Coaching ist keine Therapie. Bei Hinweisen auf ernste Belastungen an Beratungslehrkraft, Schulsozialarbeit oder schulpsychologischen Dienst verweisen.</p>
+ </details>
+ <details><summary>Datenschutz</summary>
+  <p>Die Seite überträgt keine Antworten. Zwischengespeichert wird nur, wenn die Schülerin oder der Schüler das am Anfang ankreuzt, und dann nur im Browser des eigenen Geräts. Den Ergebniscode gibt die Person selbst weiter. Er enthält alle Antworten im Klartext und sollte nur über schulische Kanäle verschickt werden. In der Coachversion geladene Daten werden nicht gespeichert.</p>
+ </details>
+ <details><summary>Wissenschaftliche Grundlagen</summary>
+  <ul class="refs">
+   <li>Peterson, C. &amp; Seligman, M. E. P. (2004). Character Strengths and Virtues. Oxford University Press.</li>
+   <li>Ruch, W., Weber, M., Park, N. &amp; Peterson, C. (2014). Character strengths in children and adolescents: Reliability and initial validity of the German VIA-Youth. European Journal of Psychological Assessment, 30(1), 57–64. doi:10.1027/1015-5759/a000169</li>
+   <li>McGrath, R. E. (2015). Integrating psychological and cultural perspectives on virtue: The hierarchical structure of character strengths. Journal of Positive Psychology, 10(5), 407–424. doi:10.1080/17439760.2014.994222</li>
+   <li>Partsch, M. V., Bluemke, M. &amp; Lechner, C. M. (2022). Revisiting the hierarchical structure of the 24 VIA character strengths: Three global dimensions may suffice to capture their essence. European Journal of Personality, 36(5), 825–845. doi:10.1177/08902070211017760</li>
+   <li>Soto, C. J., Napolitano, C. M., Sewell, M. N., Yoon, H. J. &amp; Roberts, B. W. (2022). An integrative framework for conceptualizing and assessing social, emotional, and behavioral skills: The BESSI. Journal of Personality and Social Psychology, 123(1), 192–222. doi:10.1037/pspp0000401</li>
+   <li>Lechner, C. M., Knopf, T., Napolitano, C. M., Rammstedt, B., Roberts, B. W., Soto, C. J. &amp; Spengler, M. (2022). The Behavioral, Emotional, and Social Skills Inventory (BESSI): Psychometric properties of a German-language adaptation. Journal of Intelligence, 10(3), 63. doi:10.3390/jintelligence10030063</li>
+   <li>Seligman, M. E. P., Steen, T. A., Park, N. &amp; Peterson, C. (2005). Positive psychology progress. American Psychologist, 60(5), 410–421. doi:10.1037/0003-066X.60.5.410</li>
+   <li>Proyer, R. T., Gander, F., Wellenzohn, S. &amp; Ruch, W. (2015). Strengths-based positive psychology interventions: A randomized placebo-controlled online trial on long-term effects for a signature strengths- vs. a lesser strengths-intervention. Frontiers in Psychology, 6, 456. doi:10.3389/fpsyg.2015.00456</li>
+   <li>Schutte, N. S. &amp; Malouff, J. M. (2019). The impact of signature character strengths interventions: A meta-analysis. Journal of Happiness Studies, 20(4), 1179–1196. doi:10.1007/s10902-018-9990-2</li>
+   <li>Dunlosky, J. et al. (2013). Improving students' learning with effective learning techniques. Psychological Science in the Public Interest, 14(1), 4–58. doi:10.1177/1529100612453266</li>
+   <li>Zimmerman, B. J. (2002). Becoming a self-regulated learner. Theory Into Practice, 41(2), 64–70. doi:10.1207/s15430421tip4102_2</li>
+   <li>Schwarzer, R. &amp; Jerusalem, M. (1995). Generalized Self-Efficacy Scale. Konzept der Selbstwirksamkeit.</li>
+   <li>Ryan, R. M. &amp; Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation. American Psychologist, 55(1), 68–78. doi:10.1037/0003-066X.55.1.68</li>
+   <li>Luft, J. &amp; Ingham, H. (1955). The Johari window.</li>
+   <li>de Shazer, S. (1988). Clues: Investigating Solutions in Brief Therapy. Norton.</li>
+   <li>Gollwitzer, P. M. &amp; Sheeran, P. (2006). Implementation intentions and goal achievement: A meta-analysis. Advances in Experimental Social Psychology, 38, 69–119. doi:10.1016/S0065-2601(06)38002-1</li>
+   <li>Duckworth, A. L., Grant, H., Loew, B., Oettingen, G. &amp; Gollwitzer, P. M. (2011). Self-regulation strategies improve self-discipline in adolescents. Educational Psychology, 31(1), 17–26. doi:10.1080/01443410.2010.506003</li>
+   <li>Oettingen, G. (2012). Future thought and behaviour change. European Review of Social Psychology, 23(1), 1–63. doi:10.1080/10463283.2011.643698</li>
+   <li>Holland, J. L. (1997). Making Vocational Choices (3. Aufl.). Psychological Assessment Resources.</li>
+   <li>Whitmore, J. (2017). Coaching for Performance (5. Aufl.). Nicholas Brealey.</li>
+  </ul>
+ </details>
+</div></section><!--/C-->
+<!--S--><section class="band"><div class="wrap">
+ <h2>So wird ausgewertet</h2>
+ <p>Jeder Bereich hat vier Aussagen. Dein Wert ist der Durchschnitt deiner Antworten, berechnet ab drei Antworten. „?“ zählt nicht mit. Es gibt keinen Vergleich mit anderen und kein „gut“ oder „schlecht“. Verglichen wird nur innerhalb deines eigenen Profils. Der Bogen ist ein Werkzeug zum Nachdenken, kein wissenschaftlicher Test. Die Bereiche und Übungen stützen sich auf Forschung zu Charakterstärken, sozialen und emotionalen Kompetenzen, Lernstrategien und Zielsetzung.</p>
+</div></section><!--/S-->
+</main>
+
+<div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
+ <h3 id="dlgT" style="margin-top:0">Alles löschen?</h3>
+ <p>Alle Antworten auf dieser Seite und der Zwischenspeicher auf diesem Gerät werden gelöscht. Das lässt sich nicht rückgängig machen.</p>
+ <button id="dlgYes">Ja, löschen</button><button id="dlgNo" class="ghost">Abbrechen</button>
+</div></div>
+
+<script>
+{
+const COACH=document.documentElement.dataset.mode==='coach';
+const A=[
+{n:'Neugier und Lernfreude',s:'Neugier',dom:2,d:'Du willst Dinge verstehen und gehst Fragen nach.',use:'Such dir zu einem Pflichtthema eine Frage, die dich wirklich interessiert, und verfolge sie weiter.',grow:'Notiere dir jede Woche eine Frage aus dem Unterricht und schlag sie nach.',
+ tr:['Stell heute im Unterricht eine Frage, die über den Stoff hinausgeht.','Schau dir einen Artikel oder eine Doku zu einem Thema an, das du noch nicht kennst.','Frag eine ältere Person nach etwas, das sie besonders gut kann.'],
+ via:'Neugier, Liebe zum Lernen, Sinn für das Schöne',bessi:'Innovation: Informationsverarbeitung, abstraktes Denken',more:'Interessenforschung',
+ q:['Wenn mich ein Thema interessiert, informiere ich mich über den Unterricht hinaus.','Ich stelle Fragen, wenn ich etwas genauer verstehen will.','Neue Methoden oder Lösungswege probiere ich gern aus.','In den meisten Fächern finde ich etwas, das mich interessiert.']},
+{n:'Lernstrategien',s:'Lernen',dom:0,d:'Du lernst mit Methoden, die nachweislich wirken.',use:'Erklär anderen, wie du lernst. Das festigt auch dein eigenes Wissen.',grow:'Ersetze reines Durchlesen durch Selbsttests und verteile das Lernen auf mehrere Tage.',
+ tr:['Schreib zehn Fragen zum aktuellen Stoff und teste dich morgen damit.','Erklär jemandem einen Zusammenhang aus dem Unterricht in zwei Minuten.','Probier eine Lernmethode aus, die du noch nie genutzt hast, etwa eine Mindmap.'],
+ via:'Urteilsvermögen, Liebe zum Lernen',bessi:'Selbstmanagement; Selbstreflexion als Verbundfähigkeit',more:'Dunlosky et al. 2013; Zimmerman 2002',
+ q:['Ich wiederhole Stoff verteilt über mehrere Tage, nicht nur kurz vor der Klausur.','Ich teste mich selbst, etwa mit Karteikarten oder Übungsaufgaben.','Ich erkläre mir Zusammenhänge mit eigenen Worten oder Skizzen.','Nach einer Klausur überlege ich, was ich beim Lernen ändern sollte.']},
+{n:'Planung und Organisation',s:'Planung',dom:0,d:'Du behältst den Überblick über Termine, Aufgaben und Material.',use:'Übernimm in Projekten die Zeitplanung.',grow:'Führe alle Termine an einem einzigen Ort und plane sonntags die Woche.',
+ tr:['Plane den morgigen Nachmittag in festen Blöcken und prüfe abends, was geklappt hat.','Hilf jemandem, eine große Aufgabe in Schritte zu zerlegen.','Räum den Ordner oder die digitale Ablage für ein Fach auf.'],
+ via:'Umsicht, Führungsvermögen',bessi:'Selbstmanagement: Aufgaben-, Zeit- und Detailmanagement, Organisationsfähigkeit',more:'Zimmerman 2002',
+ q:['Termine und Abgaben habe ich an einem festen Ort notiert.','Große Aufgaben teile ich in kleinere Schritte auf.','Ich lege im Voraus fest, wann ich was erledige.','Meine Unterlagen finde ich, wenn ich sie brauche.']},
+{n:'Ausdauer und Selbststeuerung',s:'Ausdauer',dom:0,d:'Du bleibst dran, auch wenn es zäh wird.',use:'Nimm dir bewusst Aufgaben vor, bei denen andere früh aufgeben.',grow:'Arbeite in festen Blöcken von 25 Minuten, das Handy außer Reichweite.',
+ tr:['Bleib heute bei einer schwierigen Aufgabe zehn Minuten länger als sonst.','Setz dir ein kleines Trainingsziel im Sport und halte es die ganze Woche durch.','Bring eine liegengebliebene Aufgabe zu Ende.'],
+ via:'Ausdauer, Selbstregulation',bessi:'Selbstmanagement: Zielregulation, Beständigkeit; Emotionale Resilienz: Impulsregulation',more:'Selbstregulation, Volition',
+ q:['Ich fange auch mit Aufgaben an, die mir keinen Spaß machen.','Nach einer Ablenkung finde ich schnell zur Aufgabe zurück.','Wenn etwas nicht klappt, versuche ich es auf einem anderen Weg erneut.','Begonnene Aufgaben bringe ich zu Ende.']},
+{n:'Problemlösen und Kreativität',s:'Problemlösen',dom:2,d:'Du findest Wege, wenn der erste nicht funktioniert.',use:'Übernimm in Gruppen die kniffligen Teilprobleme.',grow:'Frag dich bei jeder Aufgabe: Welche zweite Lösung gäbe es?',
+ tr:['Finde für eine Hausaufgabe einen zweiten Lösungsweg.','Überleg dir eine Verbesserung für ein Ärgernis im Schulalltag.','Prüf ein Ergebnis mit einer Gegenprobe oder Überschlagsrechnung.'],
+ via:'Kreativität, Urteilsvermögen, Weitsicht',bessi:'Innovation: kreative Fähigkeit, abstraktes Denken; Anpassungsfähigkeit',more:'Problemlöseforschung',
+ q:['Für ein Problem fallen mir meist mehrere Lösungen ein.','Ich prüfe, ob mein Ergebnis plausibel ist.','Wenn ein Weg nicht funktioniert, wechsle ich die Strategie.','Ich bringe eigene Ideen in Projekte oder Diskussionen ein.']},
+{n:'Zusammenarbeit und Fairness',s:'Teamgeist',dom:1,d:'Du arbeitest verlässlich und fair mit anderen.',use:'Übernimm eine Rolle, die eine Gruppe zusammenhält, etwa die Moderation.',grow:'Hör in der nächsten Gruppenarbeit erst zu und sprich dann.',
+ tr:['Frag in der Gruppenarbeit gezielt nach der Meinung der Stillsten.','Hilf jemandem ungefragt bei einer kleinen Sache.','Fass in einer Diskussion die Sicht der anderen zusammen, bevor du deine sagst.'],
+ via:'Teamwork, Fairness, Freundlichkeit, Soziale Intelligenz, Bindungsfähigkeit, Vergebungsbereitschaft, Bescheidenheit',bessi:'Kooperation: Perspektivübernahme, Teamfähigkeit, soziale Wärme, ethische Kompetenz, Vertrauen',more:'Kooperatives Lernen',
+ q:['In Gruppenarbeiten übernehme ich verlässlich meinen Teil.','Ich höre anderen zu, bevor ich antworte.','Ich versuche zu verstehen, wie andere eine Sache sehen.','Ich helfe anderen, wenn sie nicht weiterkommen.']},
+{n:'Kommunikation und Mut',s:'Mut',dom:3,d:'Du sprichst aus, was du denkst, und holst dir Hilfe.',use:'Melde dich für Präsentationen oder Diskussionsrunden.',grow:'Nimm dir eine Wortmeldung pro Woche vor, auch eine Frage zählt.',
+ tr:['Melde dich heute einmal, auch wenn du dir unsicher bist.','Sprich eine Sache, die dich stört, ruhig und konkret an.','Bitte jemanden um Rückmeldung zu deiner Arbeit.'],
+ via:'Tapferkeit, Führungsvermögen, Authentizität',bessi:'Soziales Engagement: Gesprächsführung, Ausdrucksfähigkeit, Überzeugungskraft, Führung',more:'Hilfesuchverhalten',
+ q:['Ich sage meine Meinung, auch wenn andere anders denken.','Wenn ich nicht weiterkomme, bitte ich um Hilfe.','Ich melde mich im Unterricht, auch wenn ich mir nicht ganz sicher bin.','Konflikte oder Missverständnisse spreche ich an.']},
+{n:'Umgang mit Belastung',s:'Belastung',dom:4,d:'Du erkennst Stress und weißt, was dir guttut.',use:'Plane in Klausurphasen bewusst Ausgleich ein und teile mit anderen, was dir hilft.',grow:'Probier eine Beruhigungstechnik aus, etwa langsames Ausatmen, und sprich früh mit einer Vertrauensperson.',
+ tr:['Mach nach jeder Lerneinheit eine kurze Bewegungspause.','Schreib abends drei Dinge auf, die gut liefen.','Atme vor einer Prüfung eine Minute lang bewusst langsam aus.'],
+ via:'Selbstregulation, Hoffnung, Humor, Dankbarkeit',bessi:'Emotionale Resilienz: Stressregulation, Ärgerregulation, Optimismus',more:'Stress- und Copingforschung',
+ q:['Ich merke früh, wenn mir etwas zu viel wird.','Ich kenne Wege, die mir helfen, mich zu beruhigen.','Nach einer schlechten Note kann ich mich wieder aufraffen.','Ich achte auch in stressigen Phasen auf Pausen, Schlaf und Bewegung.']},
+{n:'Verantwortung und Zuverlässigkeit',s:'Verantwortung',dom:0,d:'Auf dich ist Verlass, und du stehst zu deinen Entscheidungen.',use:'Übernimm eine Aufgabe im Kurs oder Verein, bei der Verlässlichkeit zählt.',grow:'Mach weniger Zusagen und halte diese dafür vollständig ein.',
+ tr:['Übernimm eine kleine Aufgabe für den Kurs und erledige sie pünktlich.','Gib einen eigenen Fehler offen zu und sag, was du ändern willst.','Halte eine Zusage heute genau ein, auch wenn es unbequem ist.'],
+ via:'Authentizität, Umsicht, Ausdauer',bessi:'Selbstmanagement: Verantwortungsmanagement, Regelbefolgung, Entscheidungsfähigkeit',more:'Gewissenhaftigkeit (Big Five)',
+ q:['Absprachen halte ich ein.','Für meine Entscheidungen übernehme ich die Verantwortung.','Wenn ich einen Fehler mache, stehe ich dazu.','Andere können sich auf mich verlassen.']},
+{n:'Zuversicht und Selbstwirksamkeit',s:'Zuversicht',dom:4,d:'Du traust dir zu, durch eigenes Handeln etwas zu erreichen.',use:'Setz dir Ziele, die dich wirklich fordern.',grow:'Schreib jede Woche auf, was dir gelungen ist und was du selbst dazu beigetragen hast.',
+ tr:['Schreib eine Situation auf, in der du etwas Schwieriges geschafft hast, und was dein Anteil daran war.','Nimm dir eine Aufgabe vor, die etwas über deinem jetzigen Niveau liegt.','Sag dir vor einer Herausforderung, was du schon vorbereitet hast.'],
+ via:'Hoffnung, Enthusiasmus',bessi:'Emotionale Resilienz: Selbstvertrauensregulation, Optimismus',more:'Bandura 1997; Schwarzer und Jerusalem 1995',
+ q:['Wenn ich mich anstrenge, kann ich auch schwierige Aufgaben lösen.','Ich traue mir zu, durch Übung besser zu werden.','In unerwarteten Situationen weiß ich meist, was ich tun kann.','Ich erkenne an, was mir schon gelungen ist.']}
+];
+const DOM=['Selbstmanagement','Kooperation','Innovation','Soziales Engagement','Emotionale Resilienz'];
+const DOMD=['Ziele verfolgen, planen, Verantwortung übernehmen','Gut und fair mit anderen zusammenarbeiten','Neugierig denken, kreativ Probleme lösen','Sich einbringen, Meinung vertreten, auf andere zugehen','Mit Stress umgehen, zuversichtlich bleiben'];
+const VIA=[['Kreativität',[4,0]],['Neugier',[0]],['Urteilsvermögen',[4,1]],['Liebe zum Lernen',[0,1]],['Weitsicht',[4,7]],['Tapferkeit',[6]],['Ausdauer',[3,8]],['Authentizität',[8,6]],['Enthusiasmus',[9,0]],['Bindungsfähigkeit',[5]],['Freundlichkeit',[5]],['Soziale Intelligenz',[5,6]],['Teamwork',[5,8]],['Fairness',[5]],['Führungsvermögen',[6,2]],['Vergebungsbereitschaft',[5,7]],['Bescheidenheit',[5]],['Umsicht',[2,8]],['Selbstregulation',[3,7]],['Sinn für das Schöne',[0]],['Dankbarkeit',[7]],['Hoffnung',[9,7]],['Humor',[7,5]],['Spiritualität',[7,9]]];
+const R=[
+{c:'R',n:'Praktisch-technisch',d:'Du packst gern an und siehst gern greifbare Ergebnisse.',f:'Handwerk, Technik, Ingenieurwesen, Sport und Bewegung, Landwirtschaft',q:['Geräte reparieren oder etwas bauen','Mit Werkzeugen oder Maschinen arbeiten','Draußen oder körperlich aktiv arbeiten']},
+{c:'I',n:'Forschend',d:'Du willst verstehen, wie Dinge zusammenhängen.',f:'Naturwissenschaften, Medizin, Informatik, Forschung',q:['Experimente planen und auswerten','Herausfinden, wie etwas funktioniert','Daten oder Texte genau analysieren']},
+{c:'A',n:'Künstlerisch-kreativ',d:'Du gestaltest gern und brauchst Freiraum für Ideen.',f:'Design, Medien, Musik, Architektur, Sprache und Literatur',q:['Texte, Musik, Videos oder Designs gestalten','Eigene Ideen frei umsetzen','Auf einer Bühne stehen oder etwas vorführen']},
+{c:'S',n:'Sozial',d:'Du arbeitest gern mit Menschen und unterstützt sie.',f:'Lehramt, Soziale Arbeit, Gesundheit, Psychologie, Therapie',q:['Anderen etwas erklären oder sie trainieren','Menschen beraten oder versorgen','Mich für eine Gruppe einsetzen']},
+{c:'E',n:'Unternehmerisch',d:'Du übernimmst gern Führung und überzeugst andere.',f:'Wirtschaft, Management, Recht, Politik, Selbstständigkeit',q:['Ein Projekt leiten und Entscheidungen treffen','Andere von einer Idee überzeugen','Etwas organisieren und verkaufen']},
+{c:'C',n:'Ordnend-verwaltend',d:'Du schätzt klare Strukturen und genaues Arbeiten.',f:'Verwaltung, Finanzen, Steuern, Logistik, öffentlicher Dienst',q:['Abläufe genau planen und dokumentieren','Mit Zahlen und Tabellen arbeiten','Für Ordnung und Übersicht sorgen']}
+];
+const KEY='mein-kompass-v1';
+let v={},loaded=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f1=x=>x.toFixed(1).replace('.',',');
+const T=t=>(t??'').toString().trim();
+const opts=(name,vals,cls)=>`<div class="opts ${cls||''}">${vals.map(x=>`<label><input type="radio" name="${name}" value="${x}"><span>${x}</span></label>`).join('')}</div>`;
+const scale=(id,k)=>{$(id).innerHTML=Array.from({length:11},(_,i)=>`<label><input type="radio" name="${k}" value="${i}" aria-label="${i}"><span>${i}</span></label>`).join('')};
+
+$('items').innerHTML=A.map((a,i)=>`<h3>${a.n}</h3>`+a.q.map((q,j)=>`<fieldset><legend>${q}</legend>${opts(`a${i}_${j}`,['1','2','3','4','5','?'])}</fieldset>`).join('')).join('');
+$('other').innerHTML=A.map((a,i)=>`<fieldset><legend><b>${a.n}</b><br><span class="note">${a.d}</span></legend>${opts(`o${i}`,['1','2','3','4','5'],'five')}</fieldset>`).join('');
+$('riasec').innerHTML=R.map((r,i)=>r.q.map((q,j)=>`<fieldset><legend>${q}</legend>${opts(`h${i}_${j}`,['1','2','3','4','5'],'five')}</fieldset>`).join('')).join('');
+$('via').innerHTML=VIA.map(([n],i)=>`<label class="chk"><input type="checkbox" data-k="via${i}"><span>${n}</span></label>`).join('');
+$('tcat').innerHTML='<option value="">Bitte wählen</option>'+A.map((a,i)=>`<option value="${i}">${a.n}</option>`).join('');
+$('days').innerHTML=Array.from({length:7},(_,d)=>`<label><input type="checkbox" data-k="t_d${d}">Tag ${d+1}</label>`).join('');
+$('daynotes').innerHTML=Array.from({length:7},(_,d)=>`<label class="t">Tag ${d+1}: So habe ich die Stärke eingesetzt<input type="text" data-k="t_n${d}"></label>`).join('');
+scale('sc_imp','g_imp');scale('sc_conf','g_conf');scale('sc_rev','v_scale');
+const checks=['Ich kann das Ziel selbst beeinflussen.','Es ist konkret und beobachtbar.','Es hat einen Zeitpunkt.','Ich will es selbst, nicht nur andere.','Es fordert mich, ist aber machbar.'];
+$('gcheck').innerHTML=checks.map((c,i)=>`<label class="chk"><input type="checkbox" data-k="gc${i}"><span>${c}</span></label>`).join('');
+if($('theory'))$('theory').innerHTML=A.map(a=>`<tr><td><b>${a.n}</b></td><td>${a.via}</td><td>${a.bessi}</td><td>${a.more}</td></tr>`).join('');
+
+function itemVals(i){return A[i].q.map((_,j)=>v[`a${i}_${j}`])}
+function selfScores(){return A.map((a,i)=>{const x=itemVals(i).filter(t=>t&&t!=='?').map(Number);return x.length>=3?x.reduce((p,c)=>p+c,0)/x.length:null})}
+function otherScores(){return A.map((_,i)=>v['o'+i]?Number(v['o'+i]):null)}
+function center(){const s=selfScores().filter(x=>x!==null);return s.length>=3?s.reduce((p,c)=>p+c,0)/s.length:null}
+function ranked(){const s=selfScores();return A.map((a,i)=>({i,a,s:s[i]})).filter(x=>x.s!==null).sort((p,q)=>q.s-p.s)}
+function domScores(){const s=selfScores();return DOM.map((n,d)=>{const x=A.map((a,i)=>a.dom===d?s[i]:null).filter(y=>y!==null);return x.length?x.reduce((p,c)=>p+c,0)/x.length:null})}
+function riasec(){const r=R.map((t,i)=>{const x=t.q.map((_,j)=>v[`h${i}_${j}`]).filter(Boolean).map(Number);return{t,s:x.length===3?x.reduce((p,c)=>p+c,0)/3:null}});return r.every(x=>x.s!==null)?r.sort((p,q)=>q.s-p.s):null}
+const devSel=()=>A.map((_,i)=>i).filter(i=>v['sel'+i]);
+const viaSel=()=>VIA.map((_,i)=>i).filter(i=>v['via'+i]);
+const daysDone=()=>Array.from({length:7},(_,d)=>v['t_d'+d]).filter(Boolean).length;
+
+function restore(root){root.querySelectorAll('[data-k]').forEach(el=>{const k=el.dataset.k;if(el.type==='checkbox')el.checked=!!v[k];else el.value=v[k]??''});root.querySelectorAll('input[type=radio]').forEach(el=>{el.checked=v[el.name]===el.value})}
+function persist(){if(loaded)return;try{if(v._save)localStorage.setItem(KEY,JSON.stringify(v));else localStorage.removeItem(KEY)}catch(e){}}
+
+function renderProfile(){
+ const s=selfScores(),o=otherScores(),n=document.querySelectorAll('#items input:checked').length,m=center();
+ $('prog').value=n;$('count').textContent=`${n} von 40 beantwortet`;
+ const rk=ranked();
+ if(!rk.length){$('profile').innerHTML='<p class="note">Beantworte zuerst den Stärkencheck. Pro Bereich braucht es mindestens drei Antworten.</p>';$('topcards').innerHTML='';$('domains').innerHTML='';return}
+ const rel=x=>m===null||x===null?'':x-m>=.4?' ▲':m-x>=.4?' ▼':'';
+ $('profile').innerHTML=A.map((a,i)=>({a,i,s:s[i]})).sort((p,q)=>(q.s??-1)-(p.s??-1)).map(x=>`<div class="row"><span>${x.a.s}${rel(x.s)}</span><div class="track">${x.s!==null?`<i style="width:${x.s/5*100}%"></i>`:''}${m!==null?`<u style="left:${m/5*100}%"></u>`:''}${o[x.i]?`<b style="left:calc(${o[x.i]/5*100}% - 2px)" title="Fremdblick"></b>`:''}</div><span class="num">${x.s!==null?f1(x.s):'–'}</span></div>`).join('')
+ +`<p class="note">${m!==null?`Persönliche Mitte: ${f1(m)}. ▲ relative Stärke, ▼ mögliches Entwicklungsfeld. `:''}${o.some(Boolean)?'Der orange Strich zeigt den Fremdblick. ':''}${rk.length<10?'Bereiche mit weniger als drei Antworten werden noch nicht ausgewertet.':''}</p>`;
+ $('topcards').innerHTML='<h3>Deine drei stärksten Bereiche</h3>'+rk.slice(0,3).map(x=>`<div class="card top"><b>${x.a.n}</b> <span class="num">${f1(x.s)}</span><p>${x.a.d}</p><p class="note">Neu einsetzen: ${x.a.use}</p></div>`).join('');
+ const ds=domScores();
+ $('domains').innerHTML=DOM.map((d,i)=>`<div class="row"><span>${d}</span><div class="track">${ds[i]!==null?`<i style="width:${ds[i]/5*100}%;background:var(--accd)"></i>`:''}</div><span class="num">${ds[i]!==null?f1(ds[i]):'–'}</span></div>`).join('')+`<p class="note">${DOM.map((d,i)=>`${d}: ${DOMD[i]}.`).join(' ')}</p>`;
+}
+function renderCoachAna(){
+ if(!COACH)return;const el=$('coachAna');
+ const all=A.flatMap((_,i)=>itemVals(i)),ans=all.filter(Boolean),q=ans.filter(x=>x==='?').length,nums=ans.filter(x=>x!=='?').map(Number);
+ if(!ans.length){el.innerHTML='<p>Erscheint, sobald Antworten vorliegen.</p>';return}
+ const mean=nums.length?nums.reduce((p,c)=>p+c,0)/nums.length:0,sd=nums.length>1?Math.sqrt(nums.reduce((p,c)=>p+(c-mean)**2,0)/(nums.length-1)):0;
+ const flags=[];
+ if(q>8)flags.push(`${q} Mal „?“: In diesen Bereichen fehlt der Person offenbar Selbstbeobachtung oder Gelegenheit. Nachfragen.`);
+ if(nums.length>=20&&sd<.5)flags.push(`Sehr gleichförmige Antworten (Streuung ${f1(sd)}). Möglicherweise wenig differenziert oder schnell durchgeklickt.`);
+ if(nums.length>=20&&mean>=4.5)flags.push('Durchgehend sehr hohe Werte. Das relative Profil ist hier aussagekräftiger als die Höhe.');
+ if(nums.length>=20&&mean<=2)flags.push('Durchgehend sehr niedrige Werte. Auf Selbstabwertung oder Belastung achten und behutsam nachfragen.');
+ const rows=A.map((a,i)=>{const it=itemVals(i),nn=it.filter(x=>x&&x!=='?').map(Number),span=nn.length>=2?Math.max(...nn)-Math.min(...nn):0;if(span>=3)flags.push(`${a.s}: uneinheitlich (Antworten ${it.map(x=>x||'–').join(', ')}). Fragen, welche Aussage passt und welche nicht.`);return `<tr><td>${a.s}</td><td>${it.map(x=>x||'–').join(' · ')}</td><td class="num">${nn.length>=3?f1(nn.reduce((p,c)=>p+c,0)/nn.length):'–'}</td></tr>`}).join('');
+ el.innerHTML=`<p>${ans.length} von 40 beantwortet, davon ${q} Mal „?“. Gesamtmittel ${nums.length?f1(mean):'–'}, Streuung ${nums.length>1?f1(sd):'–'}.</p>${flags.length?'<p><b>Auffälligkeiten</b></p>'+flags.map(f=>`<p>· ${f}</p>`).join(''):'<p>Keine Auffälligkeiten im Antwortmuster.</p>'}<details><summary>Einzelantworten je Bereich</summary><table><thead><tr><th>Bereich</th><th>Aussagen 1 bis 4</th><th>Wert</th></tr></thead><tbody>${rows}</tbody></table></details>`;
+}
+function renderVia(){
+ const sel=viaSel();
+ if(!sel.length){$('viares').innerHTML='';return}
+ const top=ranked().slice(0,3).map(x=>x.i),hit=new Set();
+ const lines=sel.map(i=>{const [n,c]=VIA[i];c.forEach(k=>{if(top.includes(k))hit.add(k)});return `<p><b>${n}</b> passt zu: ${c.map(k=>A[k].n).join(' und ')}</p>`}).join('');
+ $('viares').innerHTML=`<div class="card">${lines}${top.length?`<p class="hint">${hit.size?`Übereinstimmung mit deinen Top-Bereichen im Kompass: ${[...hit].map(k=>A[k].n).join(', ')}. Hier bestätigen sich zwei unabhängige Fragebögen.`:'Deine VIA-Top-Stärken und deine stärksten Kompass-Bereiche liegen an verschiedenen Stellen. Das ist ein guter Gesprächsanlass: Vielleicht zeigst du manche Stärken eher in der Freizeit als in der Schule.'}</p>`:''}</div>`;
+}
+function renderJohari(){
+ const s=selfScores(),o=otherScores();
+ const rows=A.map((a,i)=>({a,s:s[i],o:o[i]})).filter(x=>x.s!==null&&x.o!==null);
+ if(!rows.length){$('johari').innerHTML='<p class="note">Der Vergleich erscheint, sobald Selbst- und Fremdeinschätzung vorliegen.</p>';return}
+ const g={both:[],hidden:[],talk:[],same:[]};
+ rows.forEach(x=>{const d=x.o-x.s;if(d>=1)g.hidden.push(x);else if(d<=-1)g.talk.push(x);else if(x.s>=3.75&&x.o>=4)g.both.push(x);else g.same.push(x)});
+ const blk=(t,txt,l)=>l.length?`<div class="card"><b>${t}</b><p class="note">${txt}</p>${l.map(x=>`<span class="tag">${x.a.s} · du ${f1(x.s)}, außen ${x.o}</span>`).join('')}</div>`:'';
+ $('johari').innerHTML=blk('Gemeinsam gesehene Stärken','Du und die andere Person seht hier eine klare Stärke.',g.both)+blk('Vielleicht unterschätzt','Von außen wird hier mehr gesehen als von dir selbst. Frag nach, woran die Person das festmacht.',g.hidden)+blk('Gesprächsanlass','Du schätzt dich hier höher ein als die andere Person. Vielleicht zeigst du es in anderen Situationen, oder es lohnt ein genauerer Blick.',g.talk)+blk('Ähnliches Bild','Hier liegen Selbst- und Fremdblick nah beieinander.',g.same);
+}
+function renderDevPick(){
+ const s=selfScores();
+ $('devpick').innerHTML=A.map((a,i)=>({a,i,s:s[i]})).sort((p,q)=>(p.s??9)-(q.s??9)).map(x=>`<label class="chk"><input type="checkbox" data-k="sel${x.i}"><span><b>${x.a.n}</b> <span class="note">${x.s!==null?f1(x.s):'noch offen'}</span></span></label>`).join('');
+ restore($('devpick'));
+}
+function renderDevDetail(){
+ const top=ranked().slice(0,3).map(x=>x.a.s);
+ $('devdetail').innerHTML=devSel().map(i=>{const a=A[i];return `<div class="card"><h3 style="margin-top:0">${a.n}</h3><div class="hint">Idee zum Einstieg: ${a.grow}</div>
+ <div class="t"><b>Wo stehst du heute?</b> 0 bedeutet, es klappt gar nicht, 10 bedeutet, es läuft genau so, wie du willst.<div class="scale">${Array.from({length:11},(_,n)=>`<label><input type="radio" name="d${i}_sc" value="${n}" aria-label="${n}"><span>${n}</span></label>`).join('')}</div></div>
+ <label class="t">Wann klappt es schon ein bisschen besser? Was ist dann anders?<textarea data-k="d${i}_aus"></textarea></label>
+ <label class="t">Woran würdest du merken, dass du einen Punkt höher stehst?<textarea data-k="d${i}_plus"></textarea></label>
+ <label class="t">Welche deiner Stärken kann dir dabei helfen?${top.length?` <span class="note">(deine stärksten: ${top.join(', ')})</span>`:''}<textarea data-k="d${i}_hebel"></textarea></label>
+ <label class="t">Was hat dich bisher gebremst? Zeit, Wissen, Ablenkung, Angst, fehlende Hilfe?<textarea data-k="d${i}_brems"></textarea></label></div>`}).join('');
+ restore($('devdetail'));
+}
+function renderTraining(){
+ const c=v.t_cat,rk=ranked(),top=rk.slice(0,3).map(x=>x.i),low=rk.slice(-2).map(x=>x.i);
+ let h='';
+ if(!c&&rk.length)h=`<p class="note">Vorschlag: ${top.map(i=>A[i].s).join(', ')} sind deine stärksten Bereiche. Du kannst auch einen schwächeren wie ${low.map(i=>A[i].s).join(' oder ')} wählen.</p>`;
+ if(c!==undefined&&c!==''){const a=A[Number(c)];h=`<div class="hint">${top.includes(Number(c))?'Das ist eine deiner Top-Stärken. ':'Du trainierst einen Bereich, der noch wachsen kann. '}Ideen für neue Wege:</div>${a.tr.map(t=>`<p>· ${t}</p>`).join('')}<p>· ${a.use}</p>`}
+ $('tideas').innerHTML=h;
+ const n=daysDone();$('tcount').innerHTML=`<p><b>${n} von 7 Tagen</b> bewusst trainiert.${n>=5?' Stark durchgehalten.':n>=1?' Jeder Tag zählt.':''}</p>`;
+}
+function renderRiasec(){
+ const r=riasec();
+ if(!r){$('riasecres').innerHTML='<p class="note">Dein Interessencode erscheint, wenn alle 18 Aussagen bewertet sind.</p>';return}
+ $('riasecres').innerHTML=`<div class="card"><b>Dein Interessencode: ${r.slice(0,3).map(x=>x.t.c).join('')}</b><p class="note">Die drei Buchstaben stehen für deine stärksten Interessenrichtungen. Sie zeigen Richtungen, keine Festlegung.</p>${r.slice(0,3).map(x=>`<p><b>${x.t.c} · ${x.t.n}</b> (${f1(x.s)}): ${x.t.d} <span class="note">Passende Felder: ${x.t.f}.</span></p>`).join('')}</div>`;
+}
+function renderConf(){const c=v.g_conf;$('confhint').innerHTML=c!==undefined&&c!==''&&Number(c)<7?'<div class="hint">Deine Zuversicht liegt unter 7. Mach den ersten Schritt kleiner oder überlege, wer dich unterstützen kann, bis du bei mindestens 7 bist.</div>':''}
+
+function summaryData(){
+ const rk=ranked(),r=riasec(),S=[],m=center();
+ if(T(v.s_name))S.push(['Name',T(v.s_name)]);
+ S.push(['Meine Stärken',rk.length?rk.slice(0,3).map(x=>`${x.a.n} (${f1(x.s)})`).join(', '):'noch nicht ausgefüllt']);
+ if(m!==null){const rel=rk.filter(x=>x.s-m>=.4).map(x=>x.a.s),low=rk.filter(x=>m-x.s>=.4).map(x=>x.a.s);S.push(['Relatives Profil',`Mitte ${f1(m)}${rel.length?'; relative Stärken: '+rel.join(', '):''}${low.length?'; mögliche Entwicklungsfelder: '+low.join(', '):''}`])}
+ const vs=viaSel();if(vs.length)S.push(['VIA-Top-Stärken',vs.map(i=>VIA[i][0]).join(', ')]);
+ if(v.t_cat!==undefined&&v.t_cat!=='')S.push(['Stärkentraining',`${A[Number(v.t_cat)].n}, ${daysDone()} von 7 Tagen`]);
+ const dv=devSel();S.push(['Woran ich arbeite',dv.length?dv.map(i=>A[i].n+(v[`d${i}_sc`]?` (heute ${v[`d${i}_sc`]} von 10)`:'')).join(', '):'noch nicht gewählt']);
+ if(T(v.o_name))S.push(['Fremdblick von',T(v.o_name)]);
+ S.push(['Mein Ziel',T(v.g_w)||'noch offen']);
+ if(T(v.g_o))S.push(['Bestes Ergebnis',T(v.g_o)]);
+ if(T(v.g_h))S.push(['Inneres Hindernis',T(v.g_h)]);
+ const plans=[1,2].filter(n=>T(v['g_if'+n])||T(v['g_then'+n])).map(n=>`Wenn ${T(v['g_if'+n])||'…'}, dann ${T(v['g_then'+n])||'…'}.`);
+ if(plans.length)S.push(['Mein Plan',plans.join(' ')]);
+ if(T(v.g_first))S.push(['Erster Schritt',T(v.g_first)]);
+ if(T(v.g_now)||T(v.g_succ))S.push(['Messbar',`heute: ${T(v.g_now)||'?'} · Ziel: ${T(v.g_succ)||'?'}`]);
+ if(T(v.g_help))S.push(['Unterstützung',T(v.g_help)]);
+ if(v.g_imp||v.g_conf)S.push(['Wichtigkeit und Zuversicht',`${v.g_imp??'?'} und ${v.g_conf??'?'} von 10`]);
+ if(T(v.g_date))S.push(['Überprüfung am',new Date(v.g_date+'T12:00').toLocaleDateString('de-DE')]);
+ if(r)S.push(['Interessencode',r.slice(0,3).map(x=>`${x.t.c} ${x.t.n}`).join(', ')]);
+ if(T(v.f_next))S.push(['Nächster Orientierungsschritt',T(v.f_next)]);
+ return S;
+}
+function fullText(){
+ const L=['MEIN KOMPASS · Schülercoaching','Erstellt am '+new Date().toLocaleDateString('de-DE'),''];
+ summaryData().forEach(([k,t])=>L.push(k+': '+t));
+ L.push('','STÄRKENPROFIL');const s=selfScores(),o=otherScores(),ds=domScores();
+ A.forEach((a,i)=>L.push(`${a.n}: ${s[i]!==null?f1(s[i]):'nicht auswertbar'}${o[i]?` (Fremdblick ${o[i]})`:''}`));
+ L.push('','KOMPETENZBEREICHE');DOM.forEach((d,i)=>L.push(`${d}: ${ds[i]!==null?f1(ds[i]):'nicht auswertbar'}`));
+ const tx=[['Was gut läuft','s_gut'],['Was Kraft kostet','s_kraft'],['Erwartung ans Coaching','s_wunsch'],['Beleg für eine Stärke','r_beleg'],['Überraschung','r_ueberr'],['Das behalte ich','r_behalten'],['Trainingsplan','t_plan'],['Drei gute Dinge','t_three'],['Training: Veränderung','t_refl'],['Training: weiter so','t_next'],['Aus dem Fremdblick','o_mit'],['Zukunftsbild','f_bild'],['Werte','f_werte'],['Stärken in der Zukunft','f_staerken'],['Rückblick: ausprobiert','v_tried'],['Rückblick: Skala','v_scale'],['Rückblick: geholfen','v_help'],['Rückblick: nicht funktioniert','v_not'],['Rückblick: Änderung','v_change']];
+ for(let d=0;d<7;d++)tx.push([`Training Tag ${d+1}`,'t_n'+d]);
+ devSel().forEach(i=>{tx.push([A[i].s+': Ausnahmen','d'+i+'_aus'],[A[i].s+': ein Punkt höher','d'+i+'_plus'],[A[i].s+': Stärke als Hebel','d'+i+'_hebel'],[A[i].s+': Bremsen','d'+i+'_brems'])});
+ const f=tx.filter(([,k])=>T(v[k]));
+ if(f.length){L.push('','NOTIZEN');f.forEach(([t,k])=>L.push(t+': '+v[k]))}
+ return L.join('\n');
+}
+function renderSummary(){$('summary').innerHTML=summaryData().map(([k,t])=>`<h3>${esc(k)}</h3><p>${esc(t)}</p>`).join('')}
+
+const W=$('radar');
+function draw(){
+ const w=W.clientWidth,h=W.clientHeight;if(!w||!h)return;
+ const cx=w/2,cy=h/2,mg=w<420?72:58,r=Math.max(40,Math.min(w,h)/2-mg),s=selfScores(),o=otherScores(),N=A.length;
+ const ang=i=>-Math.PI/2+i*2*Math.PI/N,pt=(i,val)=>[cx+Math.cos(ang(i))*r*val/5,cy+Math.sin(ang(i))*r*val/5];
+ let g='';
+ for(let k=1;k<=5;k++)g+=`<circle cx="${cx}" cy="${cy}" r="${r*k/5}" fill="none" stroke="rgba(255,255,255,${k===5?.5:.16})" stroke-width="${k===5?2:1}"/>`;
+ for(let i=0;i<N;i++){const [x,y]=pt(i,5);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(255,255,255,.16)"/>`;
+  const a=ang(i),lx=cx+Math.cos(a)*(r+12),ly=cy+Math.sin(a)*(r+12),c=Math.cos(a),anc=Math.abs(c)<.2?'middle':c>0?'start':'end',dy=Math.sin(a)>.5?12:Math.sin(a)<-.5?-4:4;
+  g+=`<text x="${lx}" y="${ly+dy}" text-anchor="${anc}" fill="#d8eee9" font-size="${w<420?11.5:13}" font-family="Inter,sans-serif">${A[i].s}</text>`}
+ const poly=(arr,st)=>arr.some(x=>x!==null)?`<polygon points="${arr.map((x,i)=>pt(i,x??0).join(',')).join(' ')}" ${st}/>`:'';
+ g+=poly(o,'fill="none" stroke="#ff6b4a" stroke-width="2" stroke-dasharray="5 4"');
+ g+=poly(s,'fill="rgba(220,239,233,.28)" stroke="#dcefe9" stroke-width="2.5" stroke-linejoin="round"');
+ const rk=ranked();
+ if(rk.length){const deg=rk[0].i*360/N;g+=`<g id="needle" style="transform-origin:${cx}px ${cy}px;transform:rotate(${deg}deg);transition:transform .8s ease"><polygon points="${cx},${cy-r*.86} ${cx-7},${cy} ${cx+7},${cy}" fill="#ff6b4a"/><polygon points="${cx},${cy+r*.3} ${cx-7},${cy} ${cx+7},${cy}" fill="rgba(255,255,255,.55)"/></g><circle cx="${cx}" cy="${cy}" r="6" fill="#0d4d4a" stroke="#fff" stroke-width="2"/>`}
+ else g+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#cfe5e0" font-size="14" font-family="Inter,sans-serif">Das Profil erscheint hier</text>`;
+ W.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(W);
+
+function refreshAll(){renderProfile();renderCoachAna();renderVia();renderTraining();renderJohari();renderDevPick();renderDevDetail();renderRiasec();renderConf();renderSummary();draw()}
+
+document.addEventListener('change',e=>handle(e.target));
+document.addEventListener('input',e=>{if(e.target.matches('[data-k]:is(textarea,input[type=text],input[type=date])'))handle(e.target)});
+function handle(el){
+ if(el.id==='saveToggle'){v._save=el.checked;persist();return}
+ const k=el.dataset.k||el.name;if(!k||el.id==='codeIn')return;
+ if(el.type==='checkbox'){
+  if(k.startsWith('sel')&&el.checked&&devSel().length>=2){el.checked=false;$('devmsg').textContent='Höchstens zwei Bereiche. Nimm erst einen anderen heraus.';return}
+  if(k.startsWith('via')&&el.checked&&viaSel().length>=5){el.checked=false;$('viamsg').textContent='Bitte höchstens fünf Stärken ankreuzen.';return}
+  v[k]=el.checked;$('devmsg').textContent='';$('viamsg').textContent='';
+ }else v[k]=el.value;
+ persist();
+ if(k.startsWith('sel')){renderDevDetail();renderSummary();return}
+ if(k.startsWith('via')){renderVia();renderSummary();return}
+ if(k==='t_cat'||k.startsWith('t_d')){renderTraining();renderSummary();return}
+ if(/^[aoh]\d/.test(k)&&el.type==='radio'){renderProfile();renderCoachAna();renderVia();renderTraining();renderJohari();renderDevPick();renderRiasec();renderSummary();draw();return}
+ if(k==='g_conf')renderConf();
+ renderSummary();
+}
+
+const enc=o=>'KOMPASS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+const dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.trim().replace(/^KOMPASS1:/,'').replace(/\s+/g,'')))));
+async function copyOut(t,ok){try{await navigator.clipboard.writeText(t);$('outmsg').textContent=ok}catch(e){const f=$('fallback');f.hidden=false;f.value=t;f.style.minHeight='200px';f.focus();f.select();$('outmsg').textContent='Kopieren wurde blockiert. Markiere den Text unten und kopiere ihn von Hand.'}}
+$('copyBtn').onclick=()=>copyOut(fullText(),'Kopiert. Du kannst den Text jetzt in eine Notiz oder Nachricht einfügen.');
+if($('codeBtn'))$('codeBtn').onclick=()=>{const o={...v};delete o._save;copyOut(enc(o),'Ergebniscode kopiert. Schick ihn deinem Coach, zum Beispiel per Schulmail.')};
+if($('codeLoad')){
+ $('codeLoad').onclick=()=>{try{const o=dec($('codeIn').value);if(!o||typeof o!=='object')throw 0;v={};for(const [k,x] of Object.entries(o))if(/^[a-z_0-9]+$/i.test(k)&&(typeof x==='string'||typeof x==='boolean'))v[k]=x;loaded=true;restore(document);refreshAll();$('codeMsg').textContent=`Geladen${T(v.s_name)?': '+T(v.s_name):''}. Die Daten werden nicht gespeichert.`;location.hash='profil'}catch(e){$('codeMsg').textContent='Der Code konnte nicht gelesen werden. Bitte vollständig kopieren lassen.'}};
+ $('codeClear').onclick=()=>{$('codeIn').value='';v={};loaded=false;restore(document);refreshAll();$('codeMsg').textContent='Geleert.'};
+}
+let dl=null;
+const fname=ext=>'Mein-Kompass-'+(T(v.s_name)?T(v.s_name).replace(/[^\p{L}\p{N}]+/gu,'-')+'-':'')+new Date().toLocaleDateString('de-DE').replace(/\./g,'-')+'.'+ext;
+async function save(name,data){if(!dl)return;try{await dl.save({filename:name,data});$('outmsg').textContent='Datei gesichert.'}catch(e){$('outmsg').textContent='Die Datei wurde nicht gespeichert. Nutze sonst „Text kopieren“.'}}
+$('dlTxt').onclick=()=>save(fname('txt'),fullText());
+$('dlHtml').onclick=()=>save(fname('html'),`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Mein Kompass</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:720px;margin:32px auto;padding:0 16px;color:#12302e}h1{font-family:Georgia,serif}pre{white-space:pre-wrap;font:inherit}</style></head><body><h1>Mein Kompass</h1><pre>${esc(fullText())}</pre><p style="color:#666;font-size:13px">Zum Drucken: Datei im Browser öffnen und Drucken wählen.</p></body></html>`);
+function nativeDl(){dl={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:(filename.endsWith('.html')?'text/html':'text/plain')+';charset=utf-8'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}};$('dlTxt').hidden=false;$('dlHtml').hidden=false;$('printBtn').hidden=false}
+function initDl(n){if(window.claude&&claude.use){claude.use('downloads').then(d=>{if(d){dl=d;$('dlTxt').hidden=false;$('dlHtml').hidden=false}}).catch(()=>{})}else if(window.top===window)nativeDl();else if(n<10)setTimeout(()=>initDl(n+1),500)}
+initDl(0);
+$('printBtn').onclick=()=>window.print();
+
+$('resetBtn').onclick=()=>{$('dlg').hidden=false;$('dlgNo').focus()};
+$('dlgNo').onclick=()=>{$('dlg').hidden=true};
+$('dlgYes').onclick=()=>{v={};loaded=false;try{localStorage.removeItem(KEY)}catch(e){}$('saveToggle').checked=false;restore(document);refreshAll();$('dlg').hidden=true;$('fallback').hidden=true;$('outmsg').textContent='Alle Antworten wurden gelöscht.';location.hash='start'};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('dlg').hidden=true});
+
+if(!COACH){try{const st=localStorage.getItem(KEY);if(st){v=JSON.parse(st)||{};v._save=true}}catch(e){v={}}}
+$('saveToggle').checked=!!v._save;
+if(COACH)$('saveToggle').closest('label').hidden=true;
+restore(document);refreshAll();
+}
+</script>
+</body>
+</html>
